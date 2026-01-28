@@ -1,0 +1,307 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EcoVision AI - Satellite-Verified Forest Monitoring</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#2d7a4a',
+                        'primary-dark': '#1f5436',
+                        accent: '#4ade80',
+                        secondary: '#f59e0b',
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="font-sans bg-white">
+    <div class="min-h-screen bg-white">
+        <!-- Navigation -->
+        <nav class="border-b border-gray-200 px-6 py-4">
+            <div class="max-w-7xl mx-auto flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                    <svg class="w-8 h-8 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2v2.945M8 3.935V5.5A2.5 2.5 0 0010.5 8h.5a2 2 0 012 2 2 2 0 104 0 2 2 0 012-2h1.064M15 20.488V18a2 2 0 012-2h3.064M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                    </svg>
+                    <span class="text-xl font-bold text-primary">EcoVision AI</span>
+                </div>
+                <div class="flex items-center gap-4">
+                    <a href="{% url 'login' %}" class="px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-100 rounded-lg transition">
+                        Sign In
+                    </a>
+                    <a href="{% url 'login' %}" class="px-4 py-2 text-sm font-medium text-white bg-primary hover:bg-primary-dark rounded-lg transition">
+                        Get Started
+                    </a>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Hero Section -->
+        <section class="px-6 py-20 bg-gradient-to-br from-primary/5 via-white to-accent/5">
+            <div class="max-w-7xl mx-auto">
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+                    <div>
+                        <h1 class="text-5xl md:text-6xl font-bold text-primary mb-6 leading-tight">
+                            Forest Intelligence Powered by Satellites
+                        </h1>
+                        <p class="text-xl text-gray-600 mb-8 leading-relaxed">
+                            EcoVision AI uses advanced Earth Observation and machine learning to verify tree survival, monitor forest health, and generate transparent, satellite-verified reports for reforestation projects worldwide.
+                        </p>
+                        <div class="flex gap-4">
+                            <a href="{% url 'login' %}" class="px-6 py-3 text-base font-medium text-white bg-primary hover:bg-primary-dark rounded-lg transition">
+                                Start Free Trial
+                            </a>
+                            <button class="px-6 py-3 text-base font-medium text-gray-700 border border-gray-300 hover:bg-gray-50 rounded-lg transition">
+                                Learn More
+                            </button>
+                        </div>
+                        <p class="mt-6 text-sm text-gray-500">
+                            No credit card required • 30-day free access • Monitor unlimited polygons
+                        </p>
+                    </div>
+                    <div class="relative h-96 bg-gradient-to-br from-primary/10 to-accent/10 rounded-2xl border border-gray-200 flex items-center justify-center overflow-hidden">
+                        <div class="absolute inset-0 flex items-center justify-center">
+                            <div class="relative w-full h-full">
+                                <div class="absolute inset-0 bg-gradient-to-br from-primary/5 to-accent/5"></div>
+                                <svg class="absolute w-32 h-32 text-primary/20 top-4 right-4 animate-pulse" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 12h14M12 5l7 7-7 7"/>
+                                </svg>
+                                <svg class="absolute w-24 h-24 text-accent/30 bottom-6 left-6 animate-bounce" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2v2.945M8 3.935V5.5A2.5 2.5 0 0010.5 8h.5a2 2 0 012 2 2 2 0 104 0 2 2 0 012-2h1.064M15 20.488V18a2 2 0 012-2h3.064M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                                </svg>
+                                <div class="absolute inset-0 flex items-center justify-center">
+                                    <div class="text-center">
+                                        <div class="text-5xl font-bold text-primary mb-2">85%+</div>
+                                        <div class="text-sm text-gray-600">Tree Survival Accuracy</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Features Section -->
+        <section class="px-6 py-20 bg-white">
+            <div class="max-w-7xl mx-auto">
+                <div class="text-center mb-16">
+                    <h2 class="text-4xl font-bold text-primary mb-4">
+                        Satellite-Verified Forest Monitoring
+                    </h2>
+                    <p class="text-lg text-gray-600 max-w-2xl mx-auto">
+                        Real-time insights powered by Sentinel-2 satellite imagery and AI-driven analysis
+                    </p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                    <!-- Feature 1 -->
+                    <div class="border border-gray-200 rounded-xl p-6 hover:shadow-lg transition-shadow bg-white">
+                        <div class="w-12 h-12 bg-primary/10 rounded-lg flex items-center justify-center mb-4">
+                            <svg class="w-6 h-6 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 12h14M12 5l7 7-7 7"/>
+                            </svg>
+                        </div>
+                        <h3 class="text-xl font-bold text-primary mb-2">Sentinel-2 Integration</h3>
+                        <p class="text-gray-600">
+                            Automatic access to high-resolution satellite imagery updated every 5 days with advanced cloud masking algorithms.
+                        </p>
+                    </div>
+
+                    <!-- Feature 2 -->
+                    <div class="border border-gray-200 rounded-xl p-6 hover:shadow-lg transition-shadow bg-white">
+                        <div class="w-12 h-12 bg-accent/10 rounded-lg flex items-center justify-center mb-4">
+                            <svg class="w-6 h-6 text-accent" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/>
+                            </svg>
+                        </div>
+                        <h3 class="text-xl font-bold text-primary mb-2">Health Monitoring</h3>
+                        <p class="text-gray-600">
+                            Track NDVI, EVI, SAVI, NDMI, and 6+ advanced spectral indices to measure vegetation health and biomass density.
+                        </p>
+                    </div>
+
+                    <!-- Feature 3 -->
+                    <div class="border border-gray-200 rounded-xl p-6 hover:shadow-lg transition-shadow bg-white">
+                        <div class="w-12 h-12 bg-secondary/10 rounded-lg flex items-center justify-center mb-4">
+                            <svg class="w-6 h-6 text-secondary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
+                            </svg>
+                        </div>
+                        <h3 class="text-xl font-bold text-primary mb-2">Early Warning Alerts</h3>
+                        <p class="text-gray-600">
+                            Detect forest stress 10-14 days before visual symptoms with AI-powered anomaly detection and trend analysis.
+                        </p>
+                    </div>
+
+                    <!-- Feature 4 -->
+                    <div class="border border-gray-200 rounded-xl p-6 hover:shadow-lg transition-shadow bg-white">
+                        <div class="w-12 h-12 bg-primary/10 rounded-lg flex items-center justify-center mb-4">
+                            <svg class="w-6 h-6 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/>
+                            </svg>
+                        </div>
+                        <h3 class="text-xl font-bold text-primary mb-2">Tree Survival Verification</h3>
+                        <p class="text-gray-600">
+                            Pixel-wise U-Net classification delivering 85%+ accuracy in identifying alive vs. non-vegetated areas.
+                        </p>
+                    </div>
+
+                    <!-- Feature 5 -->
+                    <div class="border border-gray-200 rounded-xl p-6 hover:shadow-lg transition-shadow bg-white">
+                        <div class="w-12 h-12 bg-accent/10 rounded-lg flex items-center justify-center mb-4">
+                            <svg class="w-6 h-6 text-accent" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+                            </svg>
+                        </div>
+                        <h3 class="text-xl font-bold text-primary mb-2">AI-Powered Insights</h3>
+                        <p class="text-gray-600">
+                            Get natural language recommendations from our RAG-based AI assistant that translates complex data into actionable advice.
+                        </p>
+                    </div>
+
+                    <!-- Feature 6 -->
+                    <div class="border border-gray-200 rounded-xl p-6 hover:shadow-lg transition-shadow bg-white">
+                        <div class="w-12 h-12 bg-secondary/10 rounded-lg flex items-center justify-center mb-4">
+                            <svg class="w-6 h-6 text-secondary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2v2.945M8 3.935V5.5A2.5 2.5 0 0010.5 8h.5a2 2 0 012 2 2 2 0 104 0 2 2 0 012-2h1.064M15 20.488V18a2 2 0 012-2h3.064M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                            </svg>
+                        </div>
+                        <h3 class="text-xl font-bold text-primary mb-2">MRV-Compliant Reports</h3>
+                        <p class="text-gray-600">
+                            Generate audit-ready GeoTIFF maps, PDF reports, and CSV statistics aligned with carbon and biodiversity credit standards.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- How It Works -->
+        <section class="px-6 py-20 bg-primary/5">
+            <div class="max-w-7xl mx-auto">
+                <div class="text-center mb-16">
+                    <h2 class="text-4xl font-bold text-primary mb-4">How It Works</h2>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
+                    <div class="text-center">
+                        <div class="w-12 h-12 bg-accent text-white rounded-full flex items-center justify-center mx-auto mb-4 text-lg font-bold">1</div>
+                        <h3 class="text-lg font-semibold text-primary mb-2">Upload Polygons</h3>
+                        <p class="text-gray-600 text-sm">Import shapefiles or GeoJSON of your reforestation sites</p>
+                    </div>
+                    <div class="text-center">
+                        <div class="w-12 h-12 bg-accent text-white rounded-full flex items-center justify-center mx-auto mb-4 text-lg font-bold">2</div>
+                        <h3 class="text-lg font-semibold text-primary mb-2">Automatic Processing</h3>
+                        <p class="text-gray-600 text-sm">Earth Engine fetches satellite data & computes indices</p>
+                    </div>
+                    <div class="text-center">
+                        <div class="w-12 h-12 bg-accent text-white rounded-full flex items-center justify-center mx-auto mb-4 text-lg font-bold">3</div>
+                        <h3 class="text-lg font-semibold text-primary mb-2">AI Analysis</h3>
+                        <p class="text-gray-600 text-sm">U-Net model classifies vegetation and health status</p>
+                    </div>
+                    <div class="text-center">
+                        <div class="w-12 h-12 bg-accent text-white rounded-full flex items-center justify-center mx-auto mb-4 text-lg font-bold">4</div>
+                        <h3 class="text-lg font-semibold text-primary mb-2">Get Insights</h3>
+                        <p class="text-gray-600 text-sm">Receive detailed reports and AI-powered recommendations</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Use Cases -->
+        <section class="px-6 py-20 bg-white">
+            <div class="max-w-7xl mx-auto">
+                <div class="text-center mb-16">
+                    <h2 class="text-4xl font-bold text-primary mb-4">Built for Leaders in Forest Conservation</h2>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                    <div class="border border-gray-200 rounded-xl p-8 bg-gradient-to-br from-white to-primary/5">
+                        <h3 class="text-2xl font-bold text-primary mb-3">Forest Managers</h3>
+                        <p class="text-gray-600">Monitor plantation health and optimize management decisions with real-time satellite data</p>
+                    </div>
+                    <div class="border border-gray-200 rounded-xl p-8 bg-gradient-to-br from-white to-primary/5">
+                        <h3 class="text-2xl font-bold text-primary mb-3">Conservation NGOs</h3>
+                        <p class="text-gray-600">Verify project outcomes and demonstrate impact to donors with transparent reporting</p>
+                    </div>
+                    <div class="border border-gray-200 rounded-xl p-8 bg-gradient-to-br from-white to-primary/5">
+                        <h3 class="text-2xl font-bold text-primary mb-3">Reforestation Programs</h3>
+                        <p class="text-gray-600">Automate compliance reporting for carbon credits and nature-based solutions</p>
+                    </div>
+                    <div class="border border-gray-200 rounded-xl p-8 bg-gradient-to-br from-white to-primary/5">
+                        <h3 class="text-2xl font-bold text-primary mb-3">Environmental Researchers</h3>
+                        <p class="text-gray-600">Analyze large-scale forest dynamics and publish research-grade datasets</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- CTA Section -->
+        <section class="px-6 py-20 bg-gradient-to-r from-primary to-primary-dark text-white">
+            <div class="max-w-3xl mx-auto text-center">
+                <h2 class="text-4xl font-bold mb-6">Ready to Transform Forest Monitoring?</h2>
+                <p class="text-lg text-white/90 mb-8">
+                    Join organizations worldwide using EcoVision AI to verify reforestation and monitor forest health with satellite intelligence.
+                </p>
+                <a href="{% url 'login' %}" class="inline-block px-6 py-3 text-base font-medium bg-white text-primary hover:bg-white/90 rounded-lg transition">
+                    Start Your Free Trial
+                </a>
+            </div>
+        </section>
+
+        <!-- Footer -->
+        <footer class="border-t border-gray-200 px-6 py-12 bg-white">
+            <div class="max-w-7xl mx-auto">
+                <div class="grid grid-cols-1 md:grid-cols-4 gap-8 mb-8">
+                    <div>
+                        <div class="flex items-center gap-2 mb-4">
+                            <svg class="w-6 h-6 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2v2.945M8 3.935V5.5A2.5 2.5 0 0010.5 8h.5a2 2 0 012 2 2 2 0 104 0 2 2 0 012-2h1.064M15 20.488V18a2 2 0 012-2h3.064M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                            </svg>
+                            <span class="text-lg font-bold text-primary">EcoVision AI</span>
+                        </div>
+                        <p class="text-sm text-gray-600">Satellite-verified forest monitoring powered by AI</p>
+                    </div>
+                    <div>
+                        <h4 class="font-semibold text-primary mb-4">Product</h4>
+                        <ul class="space-y-2 text-sm text-gray-600">
+                            <li><a href="#" class="hover:text-primary">Features</a></li>
+                            <li><a href="#" class="hover:text-primary">Pricing</a></li>
+                            <li><a href="#" class="hover:text-primary">Documentation</a></li>
+                        </ul>
+                    </div>
+                    <div>
+                        <h4 class="font-semibold text-primary mb-4">Company</h4>
+                        <ul class="space-y-2 text-sm text-gray-600">
+                            <li><a href="#" class="hover:text-primary">About</a></li>
+                            <li><a href="#" class="hover:text-primary">Blog</a></li>
+                            <li><a href="#" class="hover:text-primary">Contact</a></li>
+                        </ul>
+                    </div>
+                    <div>
+                        <h4 class="font-semibold text-primary mb-4">Legal</h4>
+                        <ul class="space-y-2 text-sm text-gray-600">
+                            <li><a href="#" class="hover:text-primary">Privacy</a></li>
+                            <li><a href="#" class="hover:text-primary">Terms</a></li>
+                            <li><a href="#" class="hover:text-primary">Security</a></li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="border-t border-gray-200 pt-8 text-center text-sm text-gray-600">
+                    <p>© 2024 EcoVision Earth Intelligence. All rights reserved.</p>
+                </div>
+            </div>
+        </footer>
+    </div>
+</body>
+</html>

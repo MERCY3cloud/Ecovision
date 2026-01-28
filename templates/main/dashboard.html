@@ -1,0 +1,666 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - EcoVision AI</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#2d7a4a',
+                        'primary-dark': '#1f5436',
+                        accent: '#4ade80',
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="font-sans bg-gray-50">
+    <div class="flex h-screen overflow-hidden">
+        <!-- Sidebar -->
+        <aside id="sidebar" class="w-64 bg-white border-r border-gray-200 flex flex-col transition-all duration-300">
+            <!-- Logo -->
+            <div class="p-6 border-b border-gray-200">
+                <div class="flex items-center space-x-2">
+                    <svg class="w-8 h-8 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2v2.945M8 3.935V5.5A2.5 2.5 0 0010.5 8h.5a2 2 0 012 2 2 2 0 104 0 2 2 0 012-2h1.064M15 20.488V18a2 2 0 012-2h3.064M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                    </svg>
+                    <span class="text-xl font-bold text-primary">EcoVision AI</span>
+                </div>
+            </div>
+
+            <!-- Navigation -->
+            <nav class="flex-1 p-4 space-y-1 overflow-y-auto">
+                <a href="#overview" class="nav-item active flex items-center space-x-3 px-4 py-3 rounded-lg text-sm font-medium bg-primary text-white">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/>
+                    </svg>
+                    <span>Overview</span>
+                </a>
+
+                <a href="#projects" class="nav-item flex items-center space-x-3 px-4 py-3 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-100">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/>
+                    </svg>
+                    <span>Projects</span>
+                </a>
+
+                <a href="#monitoring" class="nav-item flex items-center space-x-3 px-4 py-3 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-100">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/>
+                    </svg>
+                    <span>Health Monitoring</span>
+                </a>
+
+                <a href="#reports" class="nav-item flex items-center space-x-3 px-4 py-3 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-100">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+                    </svg>
+                    <span>Reports</span>
+                </a>
+
+                <a href="#satellite" class="nav-item flex items-center space-x-3 px-4 py-3 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-100">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2v2.945M8 3.935V5.5A2.5 2.5 0 0010.5 8h.5a2 2 0 012 2 2 2 0 104 0 2 2 0 012-2h1.064M15 20.488V18a2 2 0 012-2h3.064M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                    </svg>
+                    <span>Satellite Data</span>
+                </a>
+
+                <a href="#ai-assistant" class="nav-item flex items-center space-x-3 px-4 py-3 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-100">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"/>
+                    </svg>
+                    <span>AI Assistant</span>
+                </a>
+            </nav>
+
+            <!-- User Profile -->
+            <div class="p-4 border-t border-gray-200">
+                <div class="flex items-center space-x-3">
+                    <div class="w-10 h-10 bg-primary rounded-full flex items-center justify-center text-white font-semibold">
+                        {{ user.username.0|upper }}
+                    </div>
+                    <div class="flex-1 min-w-0">
+                        <p class="text-sm font-medium text-gray-900 truncate">{{ user.username }}</p>
+                        <p class="text-xs text-gray-500">{{ user.email }}</p>
+                    </div>
+                    <form method="POST" action="/api/auth/logout/" class="inline">
+                        {% csrf_token %}
+                        <button type="submit" class="text-gray-400 hover:text-red-600 transition-colors" title="Logout">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/>
+                            </svg>
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <div class="flex-1 flex flex-col overflow-hidden">
+            <!-- Header -->
+            <header class="bg-white border-b border-gray-200 px-8 py-4 flex items-center justify-between">
+                <div>
+                    <h1 class="text-2xl font-bold text-gray-900">Forest Monitoring Dashboard</h1>
+                    <p class="text-sm text-gray-500">Real-time satellite verification and health analytics</p>
+                </div>
+                <button onclick="showUploadModal()" class="px-6 py-2.5 bg-primary hover:bg-primary-dark text-white font-semibold rounded-lg shadow-md transition">
+                    + Upload Shapefile
+                </button>
+            </header>
+
+            <!-- Dashboard Content -->
+            <main class="flex-1 overflow-y-auto p-8">
+                <!-- Stats Grid -->
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+                    <!-- Stat Card 1 -->
+                    <div class="bg-white rounded-xl shadow-md p-6 border-l-4 border-primary">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-sm font-medium text-gray-500">Active Projects</span>
+                            <svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/>
+                            </svg>
+                        </div>
+                        <div class="text-3xl font-bold text-gray-900" id="projectCount">0</div>
+                        <p class="text-xs text-gray-500 mt-1">+2 this month</p>
+                    </div>
+
+                    <!-- Stat Card 2 -->
+                    <div class="bg-white rounded-xl shadow-md p-6 border-l-4 border-green-500">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-sm font-medium text-gray-500">Survival Rate</span>
+                            <svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                            </svg>
+                        </div>
+                        <div class="text-3xl font-bold text-gray-900">87.3%</div>
+                        <p class="text-xs text-green-600 mt-1">↑ 3.2% vs baseline</p>
+                    </div>
+
+                    <!-- Stat Card 3 -->
+                    <div class="bg-white rounded-xl shadow-md p-6 border-l-4 border-yellow-500">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-sm font-medium text-gray-500">Health Alerts</span>
+                            <svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
+                            </svg>
+                        </div>
+                        <div class="text-3xl font-bold text-gray-900">3</div>
+                        <p class="text-xs text-yellow-600 mt-1">Water stress detected</p>
+                    </div>
+
+                    <!-- Stat Card 4 -->
+                    <div class="bg-white rounded-xl shadow-md p-6 border-l-4 border-blue-500">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-sm font-medium text-gray-500">Area Monitored</span>
+                            <svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7"/>
+                            </svg>
+                        </div>
+                        <div class="text-3xl font-bold text-gray-900">1,247</div>
+                        <p class="text-xs text-gray-500 mt-1">Hectares</p>
+                    </div>
+                </div>
+
+                <!-- Map and Health Index -->
+                <div class="grid lg:grid-cols-3 gap-6 mb-8">
+                    <!-- Map -->
+                    <div class="lg:col-span-2 bg-white rounded-xl shadow-md overflow-hidden">
+                        <div class="p-4 border-b border-gray-200 flex items-center justify-between">
+                            <h2 class="text-lg font-bold text-gray-900">Project Locations</h2>
+                            <div class="flex space-x-2">
+                                <button class="px-3 py-1 text-xs font-medium text-gray-600 hover:bg-gray-100 rounded">NDVI</button>
+                                <button class="px-3 py-1 text-xs font-medium text-gray-600 hover:bg-gray-100 rounded">EVI</button>
+                                <button class="px-3 py-1 text-xs font-medium text-gray-600 hover:bg-gray-100 rounded">SAVI</button>
+                            </div>
+                        </div>
+                        <div id="map" class="h-96"></div>
+                    </div>
+
+                    <!-- Forest Health Index -->
+                    <div class="bg-white rounded-xl shadow-md p-6">
+                        <h2 class="text-lg font-bold text-gray-900 mb-4">Composite Health Index</h2>
+                        <div class="space-y-4">
+                            <div>
+                                <div class="flex justify-between text-sm mb-1">
+                                    <span class="text-gray-600">VCI (Vegetation)</span>
+                                    <span class="font-semibold text-gray-900">82%</span>
+                                </div>
+                                <div class="w-full bg-gray-200 rounded-full h-2">
+                                    <div class="bg-green-500 h-2 rounded-full" style="width: 82%"></div>
+                                </div>
+                            </div>
+
+                            <div>
+                                <div class="flex justify-between text-sm mb-1">
+                                    <span class="text-gray-600">SMI (Soil Moisture)</span>
+                                    <span class="font-semibold text-gray-900">68%</span>
+                                </div>
+                                <div class="w-full bg-gray-200 rounded-full h-2">
+                                    <div class="bg-yellow-500 h-2 rounded-full" style="width: 68%"></div>
+                                </div>
+                            </div>
+
+                            <div>
+                                <div class="flex justify-between text-sm mb-1">
+                                    <span class="text-gray-600">PCI (Precipitation)</span>
+                                    <span class="font-semibold text-gray-900">75%</span>
+                                </div>
+                                <div class="w-full bg-gray-200 rounded-full h-2">
+                                    <div class="bg-blue-500 h-2 rounded-full" style="width: 75%"></div>
+                                </div>
+                            </div>
+
+                            <div>
+                                <div class="flex justify-between text-sm mb-1">
+                                    <span class="text-gray-600">SOC (Organic Carbon)</span>
+                                    <span class="font-semibold text-gray-900">91%</span>
+                                </div>
+                                <div class="w-full bg-gray-200 rounded-full h-2">
+                                    <div class="bg-green-600 h-2 rounded-full" style="width: 91%"></div>
+                                </div>
+                            </div>
+
+                            <div class="pt-4 border-t border-gray-200">
+                                <div class="flex justify-between items-center">
+                                    <span class="text-sm font-medium text-gray-700">Overall Status</span>
+                                    <span class="px-3 py-1 bg-green-100 text-green-800 text-xs font-semibold rounded-full">GOOD</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Recent Projects & NDVI Trend -->
+                <div class="grid lg:grid-cols-2 gap-6">
+                    <!-- Recent Projects -->
+                    <div class="bg-white rounded-xl shadow-md overflow-hidden">
+                        <div class="p-4 border-b border-gray-200">
+                            <h2 class="text-lg font-bold text-gray-900">Recent Projects</h2>
+                        </div>
+                        <div class="divide-y divide-gray-200" id="projectsList">
+                            <!-- Project items will be loaded here -->
+                            <div class="p-4 hover:bg-gray-50 transition">
+                                <div class="flex items-center justify-between">
+                                    <div class="flex-1">
+                                        <h3 class="font-semibold text-gray-900">Loading projects...</h3>
+                                        <p class="text-sm text-gray-500">Please wait</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- NDVI Trend Chart -->
+                    <div class="bg-white rounded-xl shadow-md p-6">
+                        <h2 class="text-lg font-bold text-gray-900 mb-4">NDVI Trend Analysis</h2>
+                        <div style="height: 250px; position: relative;">
+                            <canvas id="ndviChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- Upload Modal -->
+    <div id="uploadModal" class="hidden fixed inset-0 bg-black/50 flex items-center justify-center p-4" style="z-index: 9999;">
+        <div class="bg-white rounded-xl shadow-2xl max-w-lg w-full p-6" style="position: relative; z-index: 10000;">
+            <div class="flex items-center justify-between mb-6">
+                <h2 class="text-2xl font-bold text-gray-900">Upload Shapefile</h2>
+                <button onclick="hideUploadModal()" class="text-gray-400 hover:text-gray-600">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                    </svg>
+                </button>
+            </div>
+            
+            <form id="uploadForm" class="space-y-4">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Project Name</label>
+                    <input type="text" name="projectName" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent" placeholder="e.g., Karura Forest Zone A">
+                </div>
+
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Shapefile (.zip)</label>
+                    <div class="border-2 border-dashed border-gray-300 rounded-lg p-8 text-center hover:border-primary transition">
+                        <input type="file" name="shapefile" accept=".zip" class="hidden" id="fileInput" onchange="handleFileSelect(this)">
+                        <label for="fileInput" class="cursor-pointer">
+                            <svg class="w-12 h-12 text-gray-400 mx-auto mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"/>
+                            </svg>
+                            <span class="text-sm text-gray-600">Click to upload or drag and drop</span>
+                            <span class="text-xs text-gray-500 block mt-1" id="fileName">Shapefile .zip (max 50MB)</span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="flex space-x-3 pt-4">
+                    <button type="submit" class="flex-1 px-6 py-3 bg-primary hover:bg-primary-dark text-white font-semibold rounded-lg transition">
+                        Start Analysis
+                    </button>
+                    <button type="button" onclick="hideUploadModal()" class="px-6 py-3 border border-gray-300 text-gray-700 hover:bg-gray-50 font-semibold rounded-lg transition">
+                        Cancel
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // Initialize after DOM is loaded
+        let map;
+        let ndviChart;
+        let projectLayers = {}; // Store map layers for each project
+
+        document.addEventListener('DOMContentLoaded', function() {
+            // Initialize map
+            try {
+                map = L.map('map').setView([-1.2921, 36.8219], 8);
+                L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                    attribution: '© OpenStreetMap contributors'
+                }).addTo(map);
+            } catch (error) {
+                console.error('Error initializing map:', error);
+            }
+
+            // Initialize NDVI Chart
+            try {
+                const ctx = document.getElementById('ndviChart');
+                if (ctx) {
+                    ndviChart = new Chart(ctx, {
+                        type: 'line',
+                        data: {
+                            labels: ['Jan 2026', 'Feb 2026', 'Mar 2026', 'Apr 2026', 'May 2026', 'Jun 2026'],
+                            datasets: [{
+                                label: 'NDVI Index',
+                                data: [0.45, 0.52, 0.61, 0.58, 0.66, 0.72],
+                                borderColor: '#2d7a4a',
+                                backgroundColor: 'rgba(45, 122, 74, 0.1)',
+                                borderWidth: 3,
+                                tension: 0.4,
+                                fill: true,
+                                pointRadius: 5,
+                                pointHoverRadius: 7,
+                                pointBackgroundColor: '#2d7a4a',
+                                pointBorderColor: '#ffffff',
+                                pointBorderWidth: 2
+                            }]
+                        },
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            plugins: {
+                                legend: {
+                                    display: true,
+                                    position: 'top',
+                                    labels: {
+                                        font: {
+                                            size: 12,
+                                            family: 'Inter'
+                                        },
+                                        padding: 15
+                                    }
+                                },
+                                tooltip: {
+                                    backgroundColor: 'rgba(45, 122, 74, 0.9)',
+                                    padding: 12,
+                                    titleFont: {
+                                        size: 14,
+                                        family: 'Inter'
+                                    },
+                                    bodyFont: {
+                                        size: 13,
+                                        family: 'Inter'
+                                    },
+                                    callbacks: {
+                                        label: function(context) {
+                                            return 'NDVI: ' + context.parsed.y.toFixed(2);
+                                        }
+                                    }
+                                }
+                            },
+                            scales: {
+                                y: {
+                                    beginAtZero: true,
+                                    max: 1,
+                                    ticks: {
+                                        font: {
+                                            size: 11,
+                                            family: 'Inter'
+                                        }
+                                    },
+                                    grid: {
+                                        color: 'rgba(0, 0, 0, 0.05)'
+                                    }
+                                },
+                                x: {
+                                    ticks: {
+                                        font: {
+                                            size: 11,
+                                            family: 'Inter'
+                                        }
+                                    },
+                                    grid: {
+                                        display: false
+                                    }
+                                }
+                            }
+                        }
+                    });
+                } else {
+                    console.error('Canvas element not found');
+                }
+            } catch (error) {
+                console.error('Error initializing chart:', error);
+            }
+
+            // Load initial data
+            loadProjects();
+        });
+
+        // Load projects
+        async function loadProjects() {
+            try {
+                const response = await fetch('/api/projects/');
+                const projects = await response.json();
+                
+                document.getElementById('projectCount').textContent = projects.length || 0;
+                
+                // Clear existing project layers
+                Object.values(projectLayers).forEach(layer => map.removeLayer(layer));
+                projectLayers = {};
+                
+                // Add projects to map
+                projects.forEach(project => {
+                    if (project.bounds && project.bounds.minX) {
+                        addProjectToMap(project);
+                    }
+                });
+                
+                const projectsList = document.getElementById('projectsList');
+                projectsList.innerHTML = projects.length ? projects.map(project => `
+                    <div class="p-4 hover:bg-gray-50 transition cursor-pointer" onclick="viewProject('${project.id}')">
+                        <div class="flex items-center justify-between">
+                            <div class="flex-1">
+                                <h3 class="font-semibold text-gray-900">${project.name}</h3>
+                                <p class="text-sm text-gray-500">${project.area_hectares ? project.area_hectares.toFixed(2) : 0} hectares • ${project.location || 'Unknown'}</p>
+                            </div>
+                            <span class="px-3 py-1 bg-${project.status === 'active' ? 'green' : project.status === 'completed' ? 'blue' : 'gray'}-100 text-${project.status === 'active' ? 'green' : project.status === 'completed' ? 'blue' : 'gray'}-800 text-xs font-semibold rounded-full">
+                                ${project.status ? project.status.toUpperCase() : 'PENDING'}
+                            </span>
+                        </div>
+                    </div>
+                `).join('') : '<div class="p-4 text-center text-gray-500">No projects yet</div>';
+
+                // Add markers to map
+                projects.forEach(project => {
+                    if (project.centroid_lat && project.centroid_lon) {
+                        L.marker([project.centroid_lat, project.centroid_lon])
+                            .bindPopup(`<b>${project.name}</b><br>${project.health_status || 'Analyzing...'}`)
+                            .addTo(map);
+                    }
+                });
+            } catch (error) {
+                console.error('Error loading projects:', error);
+            }
+        }
+
+        function getHealthColor(status) {
+            const colors = {
+                'EXCELLENT': 'green',
+                'GOOD': 'green',
+                'FAIR': 'yellow',
+                'POOR': 'red',
+                'PENDING': 'gray'
+            };
+            return colors[status] || 'gray';
+        }
+
+        // Add project boundary to map
+        function addProjectToMap(project) {
+            if (!project.geometry || !project.geometry.type) {
+                // Fallback to bounds if geometry not available
+                if (project.bounds && project.bounds.minX) {
+                    addProjectBoundsToMap(project);
+                }
+                return;
+            }
+            
+            // Create GeoJSON layer with the actual geometry
+            const geoJsonLayer = L.geoJSON(project.geometry, {
+                style: {
+                    color: '#2d7a4a',
+                    fillColor: '#4ade80',
+                    fillOpacity: 0.3,
+                    weight: 2
+                }
+            }).addTo(map);
+            
+            // Add popup with project info
+            const popupContent = `
+                <div class="p-2">
+                    <h3 class="font-bold text-sm mb-1">${project.name}</h3>
+                    <p class="text-xs text-gray-600">Location: ${project.location}</p>
+                    <p class="text-xs text-gray-600">Area: ${project.area_hectares ? project.area_hectares.toFixed(2) : 'N/A'} hectares</p>
+                    <p class="text-xs text-gray-600">Status: ${project.status || 'processing'}</p>
+                </div>
+            `;
+            geoJsonLayer.bindPopup(popupContent);
+            
+            // Store the layer
+            projectLayers[project.project_id || project.id] = geoJsonLayer;
+            
+            // Zoom to fit the geometry
+            map.fitBounds(geoJsonLayer.getBounds(), { padding: [50, 50] });
+        }
+        
+        // Fallback function for projects without geometry
+        function addProjectBoundsToMap(project) {
+            const bounds = project.bounds;
+            const latLngBounds = L.latLngBounds(
+                [bounds.minY, bounds.minX],
+                [bounds.maxY, bounds.maxX]
+            );
+            
+            const rectangle = L.rectangle(latLngBounds, {
+                color: '#2d7a4a',
+                fillColor: '#4ade80',
+                fillOpacity: 0.2,
+                weight: 2
+            }).addTo(map);
+            
+            const popupContent = `
+                <div class="p-2">
+                    <h3 class="font-bold text-sm mb-1">${project.name}</h3>
+                    <p class="text-xs text-gray-600">Location: ${project.location}</p>
+                    <p class="text-xs text-gray-600">Area: ${project.area_hectares ? project.area_hectares.toFixed(2) : 'N/A'} hectares</p>
+                    <p class="text-xs text-gray-600">Status: ${project.status || 'processing'}</p>
+                </div>
+            `;
+            rectangle.bindPopup(popupContent);
+            
+            projectLayers[project.project_id || project.id] = rectangle;
+            map.fitBounds(latLngBounds, { padding: [50, 50] });
+        }
+
+        function viewProject(id) {
+            // Zoom to the project on the map
+            if (projectLayers[id]) {
+                const layer = projectLayers[id];
+                map.fitBounds(layer.getBounds(), { padding: [50, 50], maxZoom: 15 });
+                
+                // Open the popup
+                if (layer.openPopup) {
+                    layer.openPopup();
+                } else if (layer.getLayers) {
+                    // For GeoJSON layers, open popup on first layer
+                    const firstLayer = layer.getLayers()[0];
+                    if (firstLayer && firstLayer.openPopup) {
+                        firstLayer.openPopup();
+                    }
+                }
+            } else {
+                console.warn('Project layer not found:', id);
+            }
+        }
+
+        // Modal functions
+        function showUploadModal() {
+            document.getElementById('uploadModal').classList.remove('hidden');
+        }
+
+        function hideUploadModal() {
+            document.getElementById('uploadModal').classList.add('hidden');
+        }
+
+        function handleFileSelect(input) {
+            if (input.files && input.files[0]) {
+                document.getElementById('fileName').textContent = input.files[0].name;
+            }
+        }
+
+        // Handle form submission
+        document.getElementById('uploadForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const formData = new FormData();
+            const fileInput = document.querySelector('input[name="shapefile"]');
+            const projectName = document.querySelector('input[name="projectName"]').value;
+            
+            // Backend expects 'file' not 'shapefile'
+            formData.append('file', fileInput.files[0]);
+            formData.append('name', projectName);
+            
+            try {
+                const response = await fetch('/api/projects/upload/', {
+                    method: 'POST',
+                    body: formData,
+                    headers: {
+                        'X-CSRFToken': getCookie('csrftoken')
+                    }
+                });
+                
+                if (response.ok) {
+                    const result = await response.json();
+                    hideUploadModal();
+                    
+                    // Add uploaded shapefile to map immediately
+                    if (result.success && result.data) {
+                        const project = result.data;
+                        if (project.bounds) {
+                            addProjectToMap(project);
+                        }
+                    }
+                    
+                    loadProjects();
+                    alert('Project uploaded successfully! Analysis in progress...');
+                } else {
+                    const error = await response.json();
+                    alert(error.error || 'Upload failed. Please try again.');
+                }
+            } catch (error) {
+                console.error('Upload error:', error);
+                alert('Upload failed. Please check your connection.');
+            }
+        });
+
+        function getCookie(name) {
+            let cookieValue = null;
+            if (document.cookie && document.cookie !== '') {
+                const cookies = document.cookie.split(';');
+                for (let i = 0; i < cookies.length; i++) {
+                    const cookie = cookies[i].trim();
+                    if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                        cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                        break;
+                    }
+                }
+            }
+            return cookieValue;
+        }
+
+        // Navigation
+        document.querySelectorAll('.nav-item').forEach(item => {
+            item.addEventListener('click', function(e) {
+                document.querySelectorAll('.nav-item').forEach(el => {
+                    el.classList.remove('active', 'bg-primary', 'text-white');
+                    el.classList.add('text-gray-700');
+                });
+                this.classList.add('active', 'bg-primary', 'text-white');
+                this.classList.remove('text-gray-700');
+            });
+        });
+    </script>
+</body>
+</html>

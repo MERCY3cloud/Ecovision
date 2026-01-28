@@ -1,0 +1,23 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>500 - Server Error</title>
+    <link rel="stylesheet" href="{% static 'assets/index.css' %}" />
+  </head>
+
+  <body>
+    <div id="root">
+      <div style="display: flex; align-items: center; justify-content: center; min-height: 100vh; font-family: system-ui, -apple-system, sans-serif;">
+        <div style="text-align: center;">
+          <h1 style="font-size: 6rem; font-weight: bold; color: #dc2626;">500</h1>
+          <p style="font-size: 1.5rem; color: #6b7280; margin: 1rem 0;">Internal Server Error</p>
+          <p style="color: #9ca3af; margin-bottom: 1.5rem;">Something went wrong on our end.</p>
+          <a href="/" style="color: #2563eb; text-decoration: underline;">Return to Home</a>
+        </div>
+      </div>
+    </div>
+  </body>
+</html>
