@@ -4,663 +4,1659 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Dashboard - EcoVision AI</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
-    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    colors: {
-                        primary: '#2d7a4a',
-                        'primary-dark': '#1f5436',
-                        accent: '#4ade80',
-                    }
-                }
+    <meta name="csrf-token" content="{{ csrf_token }}">
+    <title>EcoVision AI - Forest Monitoring Dashboard</title>
+    
+    <!-- Bootstrap 5.3.0 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css" rel="stylesheet">
+    <!-- Leaflet CSS -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    
+    <style>
+        :root {
+            --primary-color: #2d7a4a;
+            --secondary-color: #f59e0b;
+            --danger-color: #ef4444;
+            --sidebar-bg: linear-gradient(135deg, #2d7a4a 0%, #1f5436 100%);
+            --card-border: 20px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background-color: #f8f9fa;
+            overflow-x: hidden;
+        }
+
+        /* Sidebar Styling */
+        .sidebar {
+            background: var(--sidebar-bg);
+            height: 100vh;
+            position: fixed;
+            left: 0;
+            top: 0;
+            width: 250px;
+            overflow-y: auto;
+            z-index: 1000;
+            box-shadow: 2px 0 8px rgba(0, 0, 0, 0.15);
+        }
+
+        .sidebar-header {
+            color: white;
+            padding: 25px;
+            font-size: 24px;
+            font-weight: bold;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .sidebar-header i {
+            font-size: 28px;
+        }
+
+        .sidebar .nav {
+            padding: 20px 0;
+        }
+
+        .sidebar .nav-link {
+            color: rgba(255, 255, 255, 0.85);
+            padding: 12px 20px;
+            border-left: 4px solid transparent;
+            transition: all 0.3s ease;
+            font-size: 15px;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .sidebar .nav-link i {
+            font-size: 18px;
+            width: 20px;
+        }
+
+        .sidebar .nav-link:hover,
+        .sidebar .nav-link.active {
+            background-color: rgba(255, 255, 255, 0.1);
+            border-left-color: var(--secondary-color);
+            color: white;
+        }
+
+        /* Main Content */
+        .main-content {
+            margin-left: 250px;
+            padding: 20px;
+        }
+
+        /* Header */
+        .header {
+            background-color: white;
+            padding: 20px 30px;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+            margin-bottom: 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header h1 {
+            color: var(--primary-color);
+            font-size: 28px;
+            font-weight: 700;
+            margin: 0;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        /* Button Styling */
+        .btn-primary-custom,
+        .btn-secondary-custom,
+        .btn-danger-custom {
+            border: none;
+            border-radius: 50px;
+            padding: 12px 28px;
+            font-weight: 600;
+            font-size: 15px;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            white-space: nowrap;
+        }
+
+        .btn-primary-custom {
+            background: linear-gradient(135deg, #2d7a4a 0%, #1f5436 100%);
+            color: white;
+        }
+
+        .btn-primary-custom:hover {
+            background: linear-gradient(135deg, #1f5436 0%, #16402c 100%);
+            color: white;
+            box-shadow: 0 6px 16px rgba(45, 122, 74, 0.3);
+            transform: translateY(-2px);
+        }
+
+        .btn-secondary-custom {
+            background: linear-gradient(135deg, #f59e0b 0%, #f97316 100%);
+            color: white;
+        }
+
+        .btn-secondary-custom:hover {
+            background: linear-gradient(135deg, #f97316 0%, #ea580c 100%);
+            color: white;
+            box-shadow: 0 6px 16px rgba(245, 158, 11, 0.3);
+            transform: translateY(-2px);
+        }
+
+        .btn-danger-custom {
+            background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+            color: white;
+        }
+
+        .btn-danger-custom:hover {
+            background: linear-gradient(135deg, #dc2626 0%, #991b1b 100%);
+            color: white;
+            box-shadow: 0 6px 16px rgba(239, 68, 68, 0.3);
+            transform: translateY(-2px);
+        }
+
+        .btn-outline-custom {
+            border: 2px solid var(--primary-color);
+            color: var(--primary-color);
+            background-color: transparent;
+            border-radius: 50px;
+            padding: 10px 26px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .btn-outline-custom:hover {
+            background-color: var(--primary-color);
+            color: white;
+        }
+
+        /* Card Styling */
+        .card-custom {
+            border-radius: 20px;
+            border: 2px solid #e5e7eb;
+            background-color: white;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+            transition: all 0.3s ease;
+            overflow: hidden;
+        }
+
+        .card-custom:hover {
+            border-color: var(--primary-color);
+            box-shadow: 0 8px 20px rgba(45, 122, 74, 0.15);
+            transform: translateY(-4px);
+        }
+
+        .card-custom .card-body {
+            padding: 25px;
+        }
+
+        .card-custom .card-title {
+            color: var(--primary-color);
+            font-weight: 700;
+            font-size: 18px;
+            margin-bottom: 15px;
+        }
+
+        /* Stat Box */
+        .stat-box {
+            border-radius: 15px;
+            padding: 20px;
+            color: white;
+            text-align: center;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+            transition: all 0.3s ease;
+        }
+
+        .stat-box:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+        }
+
+        .stat-box h5 {
+            font-size: 28px;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+
+        .stat-box p {
+            font-size: 14px;
+            opacity: 0.95;
+            margin: 0;
+        }
+
+        .stat-primary {
+            background: linear-gradient(135deg, #2d7a4a 0%, #1f5436 100%);
+        }
+
+        .stat-secondary {
+            background: linear-gradient(135deg, #f59e0b 0%, #f97316 100%);
+        }
+
+        .stat-danger {
+            background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+        }
+
+        .stat-info {
+            background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
+        }
+
+        /* Map Container */
+        #map {
+            height: 400px;
+            border-radius: 15px;
+            border: 2px solid #e5e7eb;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+        }
+
+        /* Form Controls */
+        .form-control,
+        .form-select {
+            border: 2px solid #e5e7eb;
+            border-radius: 10px;
+            padding: 10px 15px;
+            font-size: 15px;
+            transition: all 0.3s ease;
+        }
+
+        .form-control:focus,
+        .form-select:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 0.2rem rgba(45, 122, 74, 0.15);
+        }
+
+        .form-label {
+            color: var(--primary-color);
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        /* Modal Styling */
+        .modal-header {
+            background: linear-gradient(135deg, #2d7a4a 0%, #1f5436 100%);
+            border: none;
+            border-radius: 12px 12px 0 0;
+        }
+
+        .modal-header .btn-close {
+            filter: brightness(0) invert(1);
+        }
+
+        .modal-title {
+            color: white;
+            font-weight: 700;
+        }
+
+        .modal-content {
+            border-radius: 12px;
+            border: 2px solid #e5e7eb;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.15);
+        }
+
+        .modal-footer .btn {
+            border-radius: 50px;
+            padding: 10px 28px;
+            font-weight: 600;
+        }
+
+        /* Tabs */
+        .nav-tabs {
+            border-bottom: 2px solid #e5e7eb;
+        }
+
+        .nav-tabs .nav-link {
+            color: #6b7280;
+            border: none;
+            border-bottom: 3px solid transparent;
+            padding: 12px 20px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .nav-tabs .nav-link:hover {
+            border-bottom-color: var(--primary-color);
+            color: var(--primary-color);
+        }
+
+        .nav-tabs .nav-link.active {
+            background-color: transparent;
+            color: var(--primary-color);
+            border-bottom-color: var(--primary-color);
+        }
+
+        /* Alert/Toast */
+        .alert {
+            border-radius: 12px;
+            border: none;
+            padding: 15px 20px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        .alert-success {
+            background-color: #d1fae5;
+            color: #065f46;
+        }
+
+        .alert-danger {
+            background-color: #fee2e2;
+            color: #7f1d1d;
+        }
+
+        .alert-warning {
+            background-color: #fef3c7;
+            color: #78350f;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .sidebar {
+                width: 100%;
+                height: auto;
+                position: relative;
+                border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+            }
+
+            .main-content {
+                margin-left: 0;
+            }
+
+            .header {
+                flex-direction: column;
+                gap: 15px;
+                text-align: center;
+            }
+
+            .sidebar .nav {
+                display: flex;
+                flex-wrap: wrap;
+                padding: 10px 0;
+            }
+
+            .sidebar .nav-link {
+                padding: 8px 15px;
+                border-left: none;
+                border-bottom: 3px solid transparent;
+                flex: 1;
+                min-width: 150px;
+                justify-content: center;
+            }
+
+            .sidebar .nav-link.active {
+                border-left: none;
+                border-bottom-color: var(--secondary-color);
             }
         }
-    </script>
+
+        /* Utilities */
+        .text-primary-custom {
+            color: var(--primary-color) !important;
+        }
+
+        .text-secondary-custom {
+            color: var(--secondary-color) !important;
+        }
+
+        .bg-light-custom {
+            background-color: #f0fdf4 !important;
+        }
+
+        /* Loading animation */
+        .spinner-custom {
+            width: 40px;
+            height: 40px;
+            border: 4px solid #e5e7eb;
+            border-top-color: var(--primary-color);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Badge */
+        .badge-custom {
+            border-radius: 20px;
+            padding: 6px 14px;
+            font-weight: 600;
+            font-size: 13px;
+        }
+
+        .badge-primary-custom {
+            background-color: var(--primary-color);
+            color: white;
+        }
+
+        .badge-secondary-custom {
+            background-color: var(--secondary-color);
+            color: white;
+        }
+    </style>
 </head>
-<body class="font-sans bg-gray-50">
-    <div class="flex h-screen overflow-hidden">
-        <!-- Sidebar -->
-        <aside id="sidebar" class="w-64 bg-white border-r border-gray-200 flex flex-col transition-all duration-300">
-            <!-- Logo -->
-            <div class="p-6 border-b border-gray-200">
-                <div class="flex items-center space-x-2">
-                    <svg class="w-8 h-8 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2v2.945M8 3.935V5.5A2.5 2.5 0 0010.5 8h.5a2 2 0 012 2 2 2 0 104 0 2 2 0 012-2h1.064M15 20.488V18a2 2 0 012-2h3.064M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
-                    </svg>
-                    <span class="text-xl font-bold text-primary">EcoVision AI</span>
+<body>
+
+<!-- Sidebar -->
+<div class="sidebar">
+    <div class="sidebar-header">
+        <i class="bi bi-globe"></i>
+        <span>EcoVision</span>
+    </div>
+    <nav class="nav flex-column">
+        <a class="nav-link active" href="#dashboard" data-tab="dashboard">
+            <i class="bi bi-house-door"></i>
+            <span>Dashboard</span>
+        </a>
+        <a class="nav-link" href="#projects" data-tab="projects">
+            <i class="bi bi-folder"></i>
+            <span>Projects</span>
+        </a>
+        <a class="nav-link" href="#analysis" data-tab="analysis">
+            <i class="bi bi-graph-up"></i>
+            <span>Analysis</span>
+        </a>
+        <a class="nav-link" href="#afforestation" data-tab="afforestation">
+            <i class="bi bi-tree"></i>
+            <span>Afforestation</span>
+        </a>
+        <a class="nav-link" href="#shapefiles" data-tab="shapefiles">
+            <i class="bi bi-map"></i>
+            <span>Shapefiles</span>
+        </a>
+        <a class="nav-link" href="#visualization" data-tab="visualization">
+            <i class="bi bi-bar-chart"></i>
+            <span>Visualization</span>
+        </a>
+    </nav>
+</div>
+
+<!-- Main Content -->
+<div class="main-content">
+    <!-- Header -->
+    <div class="header">
+        <h1><i class="bi bi-tree text-primary-custom"></i> EcoVision AI Dashboard</h1>
+        <div class="header-actions">
+            <button class="btn btn-secondary-custom" data-bs-toggle="modal" data-bs-target="#logoutModal">
+                <i class="bi bi-box-arrow-right"></i> Logout
+            </button>
+        </div>
+    </div>
+
+    <!-- Dashboard Tab -->
+    <div id="dashboard" class="tab-content" style="display: block;">
+        <div class="row g-4 mb-4">
+            <div class="col-md-6 col-lg-3">
+                <div class="stat-box stat-primary">
+                    <h5 id="total-projects">0</h5>
+                    <p>Total Projects</p>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-3">
+                <div class="stat-box stat-secondary">
+                    <h5 id="total-area">0</h5>
+                    <p>Area Monitored (km²)</p>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-3">
+                <div class="stat-box stat-danger">
+                    <h5 id="ndvi-avg">0</h5>
+                    <p>Avg NDVI</p>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-3">
+                <div class="stat-box stat-info">
+                    <h5 id="last-update">N/A</h5>
+                    <p>Last Update</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Map and Stats -->
+        <div class="row g-4 mb-4">
+            <div class="col-lg-8">
+                <div class="card-custom">
+                    <div class="card-body">
+                        <h5 class="card-title"><i class="bi bi-map"></i> Forest Coverage Map</h5>
+                        <div id="map"></div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-4">
+                <div class="card-custom">
+                    <div class="card-body">
+                        <h5 class="card-title"><i class="bi bi-info-circle"></i> Quick Stats</h5>
+                        <div class="mt-3">
+                            <p><strong>Active Projects:</strong> <span id="active-projects" class="badge badge-primary-custom">0</span></p>
+                            <p><strong>Latest Analysis:</strong> <span id="latest-analysis" class="text-secondary-custom">N/A</span></p>
+                            <p><strong>Forest Health:</strong> <span id="forest-health" class="badge badge-secondary-custom">Good</span></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Recent Projects -->
+        <div class="card-custom mb-4">
+            <div class="card-body">
+                <h5 class="card-title"><i class="bi bi-clock-history"></i> Recent Projects</h5>
+                <div id="recent-projects-list" class="mt-3">
+                    <p class="text-muted">No recent projects</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- NDVI Chart -->
+        <div class="card-custom">
+            <div class="card-body">
+                <h5 class="card-title"><i class="bi bi-graph-up"></i> NDVI Trend</h5>
+                <canvas id="ndviChart" height="80"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <!-- Projects Tab -->
+    <div id="projects" class="tab-content" style="display: none;">
+        <div class="row g-3 mb-4">
+            <div class="col-12">
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                    <h3 class="text-primary-custom">All Projects</h3>
+                    <button class="btn btn-primary-custom" data-bs-toggle="modal" data-bs-target="#createProjectModal">
+                        <i class="bi bi-plus-circle"></i> Create Project
+                    </button>
+                </div>
+            </div>
+        </div>
+        <div id="projects-grid" class="row g-4">
+            <p class="text-muted">No projects yet. Create one to get started!</p>
+        </div>
+    </div>
+
+    <!-- Analysis Tab -->
+    <div id="analysis" class="tab-content" style="display: none;">
+        <div class="row g-4">
+            <div class="col-lg-4">
+                <div class="card-custom">
+                    <div class="card-body">
+                        <h5 class="card-title"><i class="bi bi-gear"></i> Analysis Settings</h5>
+                        <div class="mt-3">
+                            <label class="form-label">Select Project</label>
+                            <select id="analysis-project" class="form-select">
+                                <option value="">Choose a project...</option>
+                            </select>
+
+                            <label class="form-label mt-3">Start Date</label>
+                            <input type="date" id="analysis-start-date" class="form-control">
+
+                            <label class="form-label mt-3">End Date</label>
+                            <input type="date" id="analysis-end-date" class="form-control">
+
+                            <button class="btn btn-primary-custom w-100 mt-4" onclick="runAnalysis()">
+                                <i class="bi bi-play-circle"></i> Run Analysis
+                            </button>
+                        </div>
+                    </div>
                 </div>
             </div>
 
-            <!-- Navigation -->
-            <nav class="flex-1 p-4 space-y-1 overflow-y-auto">
-                <a href="#overview" class="nav-item active flex items-center space-x-3 px-4 py-3 rounded-lg text-sm font-medium bg-primary text-white">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/>
-                    </svg>
-                    <span>Overview</span>
-                </a>
-
-                <a href="#projects" class="nav-item flex items-center space-x-3 px-4 py-3 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-100">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/>
-                    </svg>
-                    <span>Projects</span>
-                </a>
-
-                <a href="#monitoring" class="nav-item flex items-center space-x-3 px-4 py-3 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-100">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/>
-                    </svg>
-                    <span>Health Monitoring</span>
-                </a>
-
-                <a href="#reports" class="nav-item flex items-center space-x-3 px-4 py-3 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-100">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
-                    </svg>
-                    <span>Reports</span>
-                </a>
-
-                <a href="#satellite" class="nav-item flex items-center space-x-3 px-4 py-3 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-100">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2v2.945M8 3.935V5.5A2.5 2.5 0 0010.5 8h.5a2 2 0 012 2 2 2 0 104 0 2 2 0 012-2h1.064M15 20.488V18a2 2 0 012-2h3.064M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
-                    </svg>
-                    <span>Satellite Data</span>
-                </a>
-
-                <a href="#ai-assistant" class="nav-item flex items-center space-x-3 px-4 py-3 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-100">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"/>
-                    </svg>
-                    <span>AI Assistant</span>
-                </a>
-            </nav>
-
-            <!-- User Profile -->
-            <div class="p-4 border-t border-gray-200">
-                <div class="flex items-center space-x-3">
-                    <div class="w-10 h-10 bg-primary rounded-full flex items-center justify-center text-white font-semibold">
-                        {{ user.username.0|upper }}
+            <div class="col-lg-8">
+                <div class="card-custom">
+                    <div class="card-body">
+                        <h5 class="card-title"><i class="bi bi-table"></i> Analysis Results</h5>
+                        <div id="analysis-results" class="mt-3 table-responsive">
+                            <p class="text-muted">No results yet. Run an analysis to see data.</p>
+                        </div>
                     </div>
-                    <div class="flex-1 min-w-0">
-                        <p class="text-sm font-medium text-gray-900 truncate">{{ user.username }}</p>
-                        <p class="text-xs text-gray-500">{{ user.email }}</p>
-                    </div>
-                    <form method="POST" action="/api/auth/logout/" class="inline">
-                        {% csrf_token %}
-                        <button type="submit" class="text-gray-400 hover:text-red-600 transition-colors" title="Logout">
-                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/>
-                            </svg>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Afforestation Tab -->
+    <div id="afforestation" class="tab-content" style="display: none;">
+        <div class="row g-4">
+            <div class="col-lg-6">
+                <div class="card-custom">
+                    <div class="card-body">
+                        <h5 class="card-title"><i class="bi bi-calendar"></i> Time Period 1</h5>
+                        <label class="form-label mt-3">Project</label>
+                        <select id="aff-project1" class="form-select">
+                            <option value="">Choose a project...</option>
+                        </select>
+
+                        <label class="form-label mt-3">Date</label>
+                        <input type="date" id="aff-date1" class="form-control">
+
+                        <button class="btn btn-secondary-custom w-100 mt-3">
+                            <i class="bi bi-download"></i> Load Data
                         </button>
-                    </form>
+                    </div>
                 </div>
             </div>
-        </aside>
 
-        <!-- Main Content -->
-        <div class="flex-1 flex flex-col overflow-hidden">
-            <!-- Header -->
-            <header class="bg-white border-b border-gray-200 px-8 py-4 flex items-center justify-between">
-                <div>
-                    <h1 class="text-2xl font-bold text-gray-900">Forest Monitoring Dashboard</h1>
-                    <p class="text-sm text-gray-500">Real-time satellite verification and health analytics</p>
-                </div>
-                <button onclick="showUploadModal()" class="px-6 py-2.5 bg-primary hover:bg-primary-dark text-white font-semibold rounded-lg shadow-md transition">
-                    + Upload Shapefile
-                </button>
-            </header>
+            <div class="col-lg-6">
+                <div class="card-custom">
+                    <div class="card-body">
+                        <h5 class="card-title"><i class="bi bi-calendar"></i> Time Period 2</h5>
+                        <label class="form-label mt-3">Project</label>
+                        <select id="aff-project2" class="form-select">
+                            <option value="">Choose a project...</option>
+                        </select>
 
-            <!-- Dashboard Content -->
-            <main class="flex-1 overflow-y-auto p-8">
-                <!-- Stats Grid -->
-                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
-                    <!-- Stat Card 1 -->
-                    <div class="bg-white rounded-xl shadow-md p-6 border-l-4 border-primary">
-                        <div class="flex items-center justify-between mb-2">
-                            <span class="text-sm font-medium text-gray-500">Active Projects</span>
-                            <svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/>
-                            </svg>
-                        </div>
-                        <div class="text-3xl font-bold text-gray-900" id="projectCount">0</div>
-                        <p class="text-xs text-gray-500 mt-1">+2 this month</p>
-                    </div>
+                        <label class="form-label mt-3">Date</label>
+                        <input type="date" id="aff-date2" class="form-control">
 
-                    <!-- Stat Card 2 -->
-                    <div class="bg-white rounded-xl shadow-md p-6 border-l-4 border-green-500">
-                        <div class="flex items-center justify-between mb-2">
-                            <span class="text-sm font-medium text-gray-500">Survival Rate</span>
-                            <svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
-                            </svg>
-                        </div>
-                        <div class="text-3xl font-bold text-gray-900">87.3%</div>
-                        <p class="text-xs text-green-600 mt-1">↑ 3.2% vs baseline</p>
-                    </div>
-
-                    <!-- Stat Card 3 -->
-                    <div class="bg-white rounded-xl shadow-md p-6 border-l-4 border-yellow-500">
-                        <div class="flex items-center justify-between mb-2">
-                            <span class="text-sm font-medium text-gray-500">Health Alerts</span>
-                            <svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
-                            </svg>
-                        </div>
-                        <div class="text-3xl font-bold text-gray-900">3</div>
-                        <p class="text-xs text-yellow-600 mt-1">Water stress detected</p>
-                    </div>
-
-                    <!-- Stat Card 4 -->
-                    <div class="bg-white rounded-xl shadow-md p-6 border-l-4 border-blue-500">
-                        <div class="flex items-center justify-between mb-2">
-                            <span class="text-sm font-medium text-gray-500">Area Monitored</span>
-                            <svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7"/>
-                            </svg>
-                        </div>
-                        <div class="text-3xl font-bold text-gray-900">1,247</div>
-                        <p class="text-xs text-gray-500 mt-1">Hectares</p>
+                        <button class="btn btn-secondary-custom w-100 mt-3">
+                            <i class="bi bi-download"></i> Load Data
+                        </button>
                     </div>
                 </div>
+            </div>
+        </div>
 
-                <!-- Map and Health Index -->
-                <div class="grid lg:grid-cols-3 gap-6 mb-8">
-                    <!-- Map -->
-                    <div class="lg:col-span-2 bg-white rounded-xl shadow-md overflow-hidden">
-                        <div class="p-4 border-b border-gray-200 flex items-center justify-between">
-                            <h2 class="text-lg font-bold text-gray-900">Project Locations</h2>
-                            <div class="flex space-x-2">
-                                <button class="px-3 py-1 text-xs font-medium text-gray-600 hover:bg-gray-100 rounded">NDVI</button>
-                                <button class="px-3 py-1 text-xs font-medium text-gray-600 hover:bg-gray-100 rounded">EVI</button>
-                                <button class="px-3 py-1 text-xs font-medium text-gray-600 hover:bg-gray-100 rounded">SAVI</button>
-                            </div>
-                        </div>
-                        <div id="map" class="h-96"></div>
-                    </div>
-
-                    <!-- Forest Health Index -->
-                    <div class="bg-white rounded-xl shadow-md p-6">
-                        <h2 class="text-lg font-bold text-gray-900 mb-4">Composite Health Index</h2>
-                        <div class="space-y-4">
-                            <div>
-                                <div class="flex justify-between text-sm mb-1">
-                                    <span class="text-gray-600">VCI (Vegetation)</span>
-                                    <span class="font-semibold text-gray-900">82%</span>
-                                </div>
-                                <div class="w-full bg-gray-200 rounded-full h-2">
-                                    <div class="bg-green-500 h-2 rounded-full" style="width: 82%"></div>
-                                </div>
-                            </div>
-
-                            <div>
-                                <div class="flex justify-between text-sm mb-1">
-                                    <span class="text-gray-600">SMI (Soil Moisture)</span>
-                                    <span class="font-semibold text-gray-900">68%</span>
-                                </div>
-                                <div class="w-full bg-gray-200 rounded-full h-2">
-                                    <div class="bg-yellow-500 h-2 rounded-full" style="width: 68%"></div>
-                                </div>
-                            </div>
-
-                            <div>
-                                <div class="flex justify-between text-sm mb-1">
-                                    <span class="text-gray-600">PCI (Precipitation)</span>
-                                    <span class="font-semibold text-gray-900">75%</span>
-                                </div>
-                                <div class="w-full bg-gray-200 rounded-full h-2">
-                                    <div class="bg-blue-500 h-2 rounded-full" style="width: 75%"></div>
-                                </div>
-                            </div>
-
-                            <div>
-                                <div class="flex justify-between text-sm mb-1">
-                                    <span class="text-gray-600">SOC (Organic Carbon)</span>
-                                    <span class="font-semibold text-gray-900">91%</span>
-                                </div>
-                                <div class="w-full bg-gray-200 rounded-full h-2">
-                                    <div class="bg-green-600 h-2 rounded-full" style="width: 91%"></div>
-                                </div>
-                            </div>
-
-                            <div class="pt-4 border-t border-gray-200">
-                                <div class="flex justify-between items-center">
-                                    <span class="text-sm font-medium text-gray-700">Overall Status</span>
-                                    <span class="px-3 py-1 bg-green-100 text-green-800 text-xs font-semibold rounded-full">GOOD</span>
-                                </div>
-                            </div>
+        <div class="row g-4 mt-4">
+            <div class="col-12">
+                <div class="card-custom">
+                    <div class="card-body">
+                        <h5 class="card-title"><i class="bi bi-tree"></i> Afforestation Detection Results</h5>
+                        <button class="btn btn-primary-custom" onclick="detectAfforestation()">
+                            <i class="bi bi-lightning"></i> Detect Changes
+                        </button>
+                        <div id="aff-results" class="mt-4">
+                            <p class="text-muted">No analysis yet.</p>
                         </div>
                     </div>
                 </div>
+            </div>
+        </div>
+    </div>
 
-                <!-- Recent Projects & NDVI Trend -->
-                <div class="grid lg:grid-cols-2 gap-6">
-                    <!-- Recent Projects -->
-                    <div class="bg-white rounded-xl shadow-md overflow-hidden">
-                        <div class="p-4 border-b border-gray-200">
-                            <h2 class="text-lg font-bold text-gray-900">Recent Projects</h2>
+    <!-- Shapefiles Tab -->
+    <div id="shapefiles" class="tab-content" style="display: none;">
+        <div class="row g-4">
+            <div class="col-12">
+                <div style="display: flex; gap: 10px; margin-bottom: 20px;">
+                    <button class="btn btn-primary-custom" data-bs-toggle="modal" data-bs-target="#uploadShapefileModal">
+                        <i class="bi bi-upload"></i> Upload Shapefile
+                    </button>
+                    <button class="btn btn-secondary-custom" data-bs-toggle="modal" data-bs-target="#createFromAreaModal">
+                        <i class="bi bi-plus-circle"></i> Create from Area
+                    </button>
+                    <button class="btn btn-secondary-custom" data-bs-toggle="modal" data-bs-target="#createFromBoundsModal">
+                        <i class="bi bi-box"></i> Create from Bounds
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-12">
+                <div class="card-custom">
+                    <div class="card-body">
+                        <h5 class="card-title"><i class="bi bi-file-earmark-shape"></i> Shapefiles</h5>
+                        <div id="shapefiles-list" class="mt-3">
+                            <p class="text-muted">No shapefiles uploaded yet.</p>
                         </div>
-                        <div class="divide-y divide-gray-200" id="projectsList">
-                            <!-- Project items will be loaded here -->
-                            <div class="p-4 hover:bg-gray-50 transition">
-                                <div class="flex items-center justify-between">
-                                    <div class="flex-1">
-                                        <h3 class="font-semibold text-gray-900">Loading projects...</h3>
-                                        <p class="text-sm text-gray-500">Please wait</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Visualization Tab -->
+    <div id="visualization" class="tab-content" style="display: none;">
+        <div class="row g-4">
+            <div class="col-lg-3">
+                <div class="card-custom">
+                    <div class="card-body">
+                        <h5 class="card-title"><i class="bi bi-graph-up"></i> Generate Graphs</h5>
+                        
+                        <label class="form-label mt-3">Select Project</label>
+                        <select id="vis-project" class="form-select" onchange="loadProjectAnalyses()">
+                            <option value="">Choose a project...</option>
+                        </select>
+
+                        <label class="form-label mt-3">Graph Type</label>
+                        <select id="graph-type" class="form-select">
+                            <option value="dashboard">📊 Dashboard (All Metrics)</option>
+                            <option value="radar">🎯 Radar Chart</option>
+                            <option value="comparison">📈 Comparison Chart</option>
+                        </select>
+
+                        <button class="btn btn-primary-custom w-100 mt-4" onclick="generateGraphs()">
+                            <i class="bi bi-chart-line"></i> Generate Graphs
+                        </button>
+                        
+                        <div id="vis-loading" style="display: none;" class="mt-3">
+                            <div class="spinner-border spinner-border-sm text-primary me-2"></div>
+                            <small>Generating visualization...</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-9">
+                <div class="card-custom">
+                    <div class="card-body">
+                        <h5 class="card-title"><i class="bi bi-images"></i> Visualization Output</h5>
+                        
+                        <div id="vis-container" style="text-align: center; color: #666; padding: 40px;">
+                            <i class="bi bi-graph-up" style="font-size: 3rem; color: #ccc;"></i>
+                            <p class="mt-3">Select a project and graph type, then click "Generate Graphs"</p>
+                        </div>
+                        
+                        <!-- Dashboard Image -->
+                        <div id="dashboard-container" style="display: none; margin-top: 20px;">
+                            <h6><i class="bi bi-graph-up"></i> Analysis Dashboard</h6>
+                            <img id="dashboard-image" src="" alt="Dashboard" class="img-fluid border rounded" style="max-width: 100%;">
+                        </div>
+                        
+                        <!-- Radar Chart Image -->
+                        <div id="radar-container" style="display: none; margin-top: 20px;">
+                            <h6><i class="bi bi-bullseye"></i> Metrics Radar Chart</h6>
+                            <img id="radar-image" src="" alt="Radar Chart" class="img-fluid border rounded" style="max-width: 100%;">
+                        </div>
+                        
+                        <!-- Comparison Chart Image -->
+                        <div id="comparison-container" style="display: none; margin-top: 20px;">
+                            <h6><i class="bi bi-diagram-3"></i> Trend Comparison</h6>
+                            <img id="comparison-image" src="" alt="Comparison Chart" class="img-fluid border rounded" style="max-width: 100%;">
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modals -->
+
+<!-- Create Project Modal -->
+<div class="modal fade" id="createProjectModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title"><i class="bi bi-plus-circle"></i> Create New Project</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="mb-3">
+                    <label class="form-label">Project Name</label>
+                    <input type="text" id="project-name" class="form-control" placeholder="Enter project name">
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Location</label>
+                    <input type="text" id="project-location" class="form-control" placeholder="Enter location">
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Description</label>
+                    <textarea id="project-description" class="form-control" rows="3" placeholder="Enter project description"></textarea>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-custom" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-primary-custom" onclick="createProject()">Create Project</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Upload Shapefile Modal -->
+<div class="modal fade" id="uploadShapefileModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title"><i class="bi bi-upload"></i> Upload Shapefile</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="mb-3">
+                    <label class="form-label">Project</label>
+                    <select id="shapefile-project" class="form-select" onchange="displayShapefiles()">
+                        <option value="">Choose a project...</option>
+                    </select>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Shapefile (ZIP)</label>
+                    <input type="file" id="shapefile-file" class="form-control" accept=".zip">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-custom" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-primary-custom" onclick="uploadShapefile()">Upload</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Create from Area Modal -->
+<div class="modal fade" id="createFromAreaModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title"><i class="bi bi-circle"></i> Create from Area</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="mb-3">
+                    <label class="form-label">Latitude</label>
+                    <input type="number" id="area-lat" class="form-control" step="0.0001">
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Longitude</label>
+                    <input type="number" id="area-lon" class="form-control" step="0.0001">
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Radius (km)</label>
+                    <input type="number" id="area-radius" class="form-control" step="0.1" value="1">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-custom" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-primary-custom" onclick="createFromArea()">Create Area</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Create from Bounds Modal -->
+<div class="modal fade" id="createFromBoundsModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title"><i class="bi bi-box"></i> Create from Bounds</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="mb-3">
+                    <label class="form-label">Coordinates (GeoJSON)</label>
+                    <textarea id="bounds-coords" class="form-control" rows="5" placeholder='{"type":"Polygon","coordinates":[...]}'></textarea>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-custom" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-primary-custom" onclick="createFromBounds()">Create Bounds</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Logout Modal -->
+<div class="modal fade" id="logoutModal" tabindex="-1">
+    <div class="modal-dialog modal-sm">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title"><i class="bi bi-box-arrow-right"></i> Logout</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p>Are you sure you want to logout?</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-custom" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-danger-custom" onclick="logout()">Logout</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Leaflet JS -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<!-- Bootstrap JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+<script>
+    const API_BASE_URL = '/api';
+    const CSRF_TOKEN = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
+
+    let map = null;
+    let ndviChart = null;
+    let visualChart = null;
+
+    // Initialize
+    document.addEventListener('DOMContentLoaded', function() {
+        initializeMap();
+        loadDashboardData();
+        setupTabNavigation();
+        loadProjects();
+    });
+
+    // Tab Navigation
+    function setupTabNavigation() {
+        document.querySelectorAll('.sidebar .nav-link').forEach(link => {
+            link.addEventListener('click', function(e) {
+                e.preventDefault();
+                const tabName = this.getAttribute('data-tab');
+                showTab(tabName);
+                
+                document.querySelectorAll('.sidebar .nav-link').forEach(l => l.classList.remove('active'));
+                this.classList.add('active');
+            });
+        });
+    }
+
+    function showTab(tabName) {
+        document.querySelectorAll('.tab-content').forEach(tab => {
+            tab.style.display = 'none';
+        });
+        const tab = document.getElementById(tabName);
+        if (tab) {
+            tab.style.display = 'block';
+        }
+    }
+
+    // Map Initialization
+    function initializeMap() {
+        if (map) return;
+        map = L.map('map').setView([20, 0], 2);
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            attribution: '© OpenStreetMap contributors',
+            maxZoom: 19
+        }).addTo(map);
+    }
+
+    // Load Dashboard Data
+    async function loadDashboardData() {
+        try {
+            const response = await fetch(`${API_BASE_URL}/projects/`, {
+                method: 'GET',
+                credentials: 'include',
+                headers: {
+                    'Content-Type': 'application/json'
+                }
+            });
+            const projects = await response.json();
+            updateDashboardStats(projects);
+        } catch (error) {
+            console.error('Error loading dashboard:', error);
+        }
+    }
+
+    function updateDashboardStats(projects) {
+        const totalProjects = projects.length || 0;
+        let totalArea = 0;
+        let totalNDVI = 0;
+
+        projects.forEach(project => {
+            totalArea += project.area || 0;
+            totalNDVI += project.ndvi_value || 0;
+        });
+
+        document.getElementById('total-projects').textContent = totalProjects;
+        document.getElementById('total-area').textContent = (totalArea / 1000000).toFixed(2);
+        document.getElementById('ndvi-avg').textContent = totalProjects > 0 ? (totalNDVI / totalProjects).toFixed(3) : '0';
+        document.getElementById('active-projects').textContent = totalProjects;
+    }
+
+    // Load Projects
+    async function loadProjects() {
+        try {
+            const response = await fetch(`${API_BASE_URL}/projects/`, {
+                method: 'GET',
+                credentials: 'include',
+                headers: {
+                    'Content-Type': 'application/json'
+                }
+            });
+
+            if (!response.ok) {
+                console.error('Failed to load projects:', response.status);
+                if (response.status === 401) {
+                    window.location.href = '/authentication/login/';
+                    return;
+                }
+                document.getElementById('projects-grid').innerHTML = '<p class="text-muted col-12">Error loading projects.</p>';
+                return;
+            }
+
+            const projects = await response.json();
+            displayProjects(projects);
+            populateProjectSelects(projects);
+        } catch (error) {
+            console.error('Error loading projects:', error);
+            document.getElementById('projects-grid').innerHTML = '<p class="text-muted col-12">Error loading projects.</p>';
+        }
+    }
+
+    function displayProjects(projects) {
+        const grid = document.getElementById('projects-grid');
+        
+        if (projects.length === 0) {
+            grid.innerHTML = '<p class="text-muted col-12">No projects yet.</p>';
+            return;
+        }
+
+        grid.innerHTML = projects.map(project => `
+            <div class="col-md-6 col-lg-4">
+                <div class="card-custom">
+                    <div class="card-body">
+                        <h5 class="card-title">${project.name}</h5>
+                        <p class="text-muted mb-2"><i class="bi bi-geo-alt"></i> ${project.location}</p>
+                        <p class="mb-3">${project.description || 'No description'}</p>
+                        <div style="display: flex; gap: 8px;">
+                            <button class="btn btn-primary-custom btn-sm flex-grow-1" onclick="viewProject('${project.id}')">
+                                <i class="bi bi-eye"></i> View
+                            </button>
+                            <button class="btn btn-danger-custom btn-sm" onclick="deleteProject('${project.id}')">
+                                <i class="bi bi-trash"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        `).join('');
+    }
+
+    function populateProjectSelects(projects) {
+        const selects = ['analysis-project', 'aff-project1', 'aff-project2', 'shapefile-project'];
+        selects.forEach(selectId => {
+            const select = document.getElementById(selectId);
+            if (select) {
+                select.innerHTML = '<option value="">Choose a project...</option>' + 
+                    projects.map(p => `<option value="${p.id}">${p.name}</option>`).join('');
+            }
+        });
+    }
+
+    // Create Project
+    async function createProject() {
+        const name = document.getElementById('project-name').value;
+        const location = document.getElementById('project-location').value;
+        const description = document.getElementById('project-description').value;
+
+        if (!name || !location) {
+            showNotification('Please fill in project name and location', 'warning');
+            return;
+        }
+
+        try {
+            const response = await fetch(`${API_BASE_URL}/projects/`, {
+                method: 'POST',
+                credentials: 'include',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': CSRF_TOKEN
+                },
+                body: JSON.stringify({ name, location, description })
+            });
+
+            const data = await response.json();
+
+            if (response.ok || data.success) {
+                showNotification('Project created successfully!', 'success');
+                const modal = bootstrap.Modal.getInstance(document.getElementById('createProjectModal'));
+                if (modal) modal.hide();
+                loadProjects();
+                loadDashboardData();
+                document.getElementById('project-name').value = '';
+                document.getElementById('project-location').value = '';
+                document.getElementById('project-description').value = '';
+            } else {
+                showNotification(data.error || 'Error creating project', 'danger');
+            }
+        } catch (error) {
+            showNotification('Error creating project', 'danger');
+            console.error('Create project error:', error);
+        }
+    }
+
+    // Delete Project
+    async function deleteProject(id) {
+        console.log('Delete project called with ID:', id);
+        if (!confirm('Are you sure you want to delete this project?')) return;
+
+        try {
+            const response = await fetch(`${API_BASE_URL}/projects/${id}/`, {
+                method: 'DELETE',
+                credentials: 'include',
+                headers: {
+                    'X-CSRFToken': CSRF_TOKEN,
+                    'Content-Type': 'application/json'
+                }
+            });
+
+            const data = await response.json();
+            
+            if (response.ok) {
+                showNotification('Project deleted successfully!', 'success');
+                loadProjects();
+                loadDashboardData();
+            } else {
+                showNotification(data.error || 'Error deleting project', 'danger');
+            }
+        } catch (error) {
+            showNotification('Error deleting project', 'danger');
+            console.error('Delete error:', error);
+        }
+    }
+
+    // View Project - show details in a modal or side panel
+    async function viewProject(id) {
+        console.log('View project called with ID:', id);
+        try {
+            const response = await fetch(`${API_BASE_URL}/projects/`, {
+                method: 'GET',
+                credentials: 'include',
+                headers: {
+                    'Content-Type': 'application/json'
+                }
+            });
+            
+            if (!response.ok) {
+                showNotification('Error loading project details', 'danger');
+                return;
+            }
+            
+            const projects = await response.json();
+            const project = projects.find(p => p.id === id);
+            
+            if (!project) {
+                showNotification('Project not found', 'danger');
+                return;
+            }
+            
+            // Display project details in a notification
+            const details = `
+Name: ${project.name}
+Location: ${project.location}
+Status: ${project.status}
+${project.description ? `Description: ${project.description}` : ''}
+            `.trim();
+            showNotification(details, 'info');
+            
+        } catch (error) {
+            showNotification('Error viewing project', 'danger');
+            console.error('View error:', error);
+        }
+    }
+
+    // Upload Shapefile
+    async function uploadShapefile() {
+        const projectId = document.getElementById('shapefile-project').value;
+        const fileInput = document.getElementById('shapefile-file');
+
+        console.log('Upload shapefile called with:', { projectId, file: fileInput.files[0]?.name });
+
+        if (!projectId || !fileInput.files[0]) {
+            showNotification('Please select project and file', 'warning');
+            return;
+        }
+
+        const formData = new FormData();
+        formData.append('file', fileInput.files[0]);
+
+        try {
+            const response = await fetch(`${API_BASE_URL}/projects/${projectId}/shapefile/upload/`, {
+                method: 'POST',
+                credentials: 'include',
+                headers: {
+                    'X-CSRFToken': CSRF_TOKEN
+                },
+                body: formData
+            });
+
+            console.log('Shapefile upload response status:', response.status);
+            const data = await response.json();
+            console.log('Shapefile upload response:', data);
+
+            if (response.ok) {
+                showNotification('Shapefile uploaded successfully!', 'success');
+                fileInput.value = '';
+                bootstrap.Modal.getInstance(document.getElementById('uploadShapefileModal')).hide();
+                loadProjects();
+                displayShapefiles();
+            } else {
+                showNotification(data.error || 'Error uploading shapefile', 'danger');
+            }
+        } catch (error) {
+            console.error('Shapefile upload error:', error);
+            showNotification('Error uploading shapefile: ' + error.message, 'danger');
+        }
+    }
+
+    // Display Shapefiles for selected project
+    async function displayShapefiles() {
+        const projectId = document.getElementById('shapefile-project').value;
+        
+        if (!projectId) {
+            document.getElementById('shapefiles-list').innerHTML = '<p class="text-muted">Please select a project</p>';
+            return;
+        }
+
+        try {
+            const response = await fetch(`${API_BASE_URL}/projects/`, {
+                credentials: 'include'
+            });
+            
+            const projects = await response.json();
+            const project = projects.find(p => p.id === projectId);
+            
+            if (!project) {
+                document.getElementById('shapefiles-list').innerHTML = '<p class="text-muted">Project not found</p>';
+                return;
+            }
+            
+            // Display shapefiles if they exist
+            const shapefilesList = document.getElementById('shapefiles-list');
+            if (project.shapefile_metadata && Object.keys(project.shapefile_metadata).length > 0) {
+                const metadata = project.shapefile_metadata;
+                shapefilesList.innerHTML = `
+                    <div class="card-custom">
+                        <div class="card-body">
+                            <h6 class="card-title"><i class="bi bi-file-earmark-shape"></i> ${metadata.filename || 'Shapefile'}</h6>
+                            <p class="mb-1"><small><strong>Area:</strong> ${metadata.area_hectares ? metadata.area_hectares + ' hectares' : 'N/A'}</small></p>
+                            <p class="mb-1"><small><strong>Features:</strong> ${metadata.features || metadata.feature_count || 'N/A'}</small></p>
+                            <p class="mb-3"><small><strong>Size:</strong> ${metadata.size_bytes ? (metadata.size_bytes / 1024).toFixed(2) + ' KB' : 'N/A'}</small></p>
+                            <button class="btn btn-secondary-custom btn-sm" onclick="deleteShapefile('${project.id}')">
+                                <i class="bi bi-trash"></i> Delete
+                            </button>
+                        </div>
+                    </div>
+                `;
+            } else {
+                shapefilesList.innerHTML = '<p class="text-muted">No shapefiles uploaded yet.</p>';
+            }
+        } catch (error) {
+            console.error('Error displaying shapefiles:', error);
+            document.getElementById('shapefiles-list').innerHTML = '<p class="text-danger">Error loading shapefiles</p>';
+        }
+    }
+
+    // Delete Shapefile
+    async function deleteShapefile(projectId) {
+        if (!confirm('Are you sure you want to delete this shapefile?')) return;
+        
+        try {
+            // Reset shapefile metadata in the project
+            const response = await fetch(`${API_BASE_URL}/projects/${projectId}/`, {
+                method: 'PATCH',
+                credentials: 'include',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': CSRF_TOKEN
+                },
+                body: JSON.stringify({
+                    shapefile_metadata: {}
+                })
+            });
+
+            if (response.ok) {
+                showNotification('Shapefile deleted successfully!', 'success');
+                displayShapefiles();
+            } else {
+                showNotification('Error deleting shapefile', 'danger');
+            }
+        } catch (error) {
+            showNotification('Error deleting shapefile', 'danger');
+        }
+    }
+
+    // Run Analysis
+    async function runAnalysis() {
+        const projectId = document.getElementById('analysis-project').value;
+        const startDate = document.getElementById('analysis-start-date').value;
+        const endDate = document.getElementById('analysis-end-date').value;
+
+        console.log('Run analysis called with:', { projectId, startDate, endDate });
+
+        if (!projectId || !startDate || !endDate) {
+            showNotification('Please fill in all fields', 'warning');
+            return;
+        }
+
+        try {
+            const response = await fetch(`${API_BASE_URL}/analysis/`, {
+                method: 'POST',
+                credentials: 'include',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': CSRF_TOKEN
+                },
+                body: JSON.stringify({
+                    project_id: projectId,
+                    start_date: startDate,
+                    end_date: endDate
+                })
+            });
+
+            console.log('Analysis response status:', response.status);
+            const data = await response.json();
+            console.log('Analysis response data:', data);
+
+            if (response.ok) {
+                displayAnalysisResults(data);
+                showNotification('Analysis completed!', 'success');
+            } else {
+                showNotification(data.error || 'Error running analysis', 'danger');
+            }
+        } catch (error) {
+            console.error('Analysis error:', error);
+            showNotification('Error running analysis: ' + error.message, 'danger');
+        }
+    }
+
+    function displayAnalysisResults(data) {
+        const resultsDiv = document.getElementById('analysis-results');
+        const analysisData = data.data || data;
+        const isFallback = analysisData.fallback || data.fallback;
+        const dataSource = analysisData.data_source || 'Unknown';
+        
+        // Show warning if using fallback data
+        const warningHtml = isFallback ? `
+            <div class="alert alert-warning mb-4" role="alert">
+                <i class="bi bi-exclamation-triangle"></i> <strong>Using Fallback Data</strong><br>
+                <small>Real data could not be fetched. This may be because Google Earth Engine is not authenticated.</small><br>
+                <small>See <strong>GEE_SETUP.md</strong> for authentication instructions.</small>
+            </div>
+        ` : `
+            <div class="alert alert-success mb-4">
+                <strong><i class="bi bi-check-circle"></i> Real Data Analysis Complete!</strong>
+                <p class="mb-0">Data Source: ${dataSource}</p>
+                <small>Analysis Date: ${analysisData.analysis_date || new Date().toLocaleDateString()}</small>
+            </div>
+        `;
+        
+        resultsDiv.innerHTML = warningHtml + `
+            <div class="row g-3">
+                <!-- Vegetation Indices -->
+                <div class="col-md-6">
+                    <div class="card-custom">
+                        <div class="card-body">
+                            <h6 class="card-title"><i class="bi bi-leaf"></i> Vegetation Indices</h6>
+                            <div class="metric-item mb-2">
+                                <small class="text-muted">NDVI (Vegetation Index)</small>
+                                <div class="progress" style="height: 20px;">
+                                    <div class="progress-bar bg-success" style="width: ${(analysisData.ndvi || 0) * 100}%">
+                                        ${(analysisData.ndvi || 0).toFixed(3)}
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="metric-item mb-2">
+                                <small class="text-muted">EVI (Enhanced Vegetation)</small>
+                                <div class="progress" style="height: 20px;">
+                                    <div class="progress-bar bg-info" style="width: ${(analysisData.evi || 0) * 100}%">
+                                        ${(analysisData.evi || 0).toFixed(3)}
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="metric-item mb-2">
+                                <small class="text-muted">Chlorophyll Index</small>
+                                <div class="progress" style="height: 20px;">
+                                    <div class="progress-bar bg-warning" style="width: ${(analysisData.chlorophyll_index || 0) * 100}%">
+                                        ${(analysisData.chlorophyll_index || 0).toFixed(3)}
                                     </div>
                                 </div>
                             </div>
                         </div>
                     </div>
-
-                    <!-- NDVI Trend Chart -->
-                    <div class="bg-white rounded-xl shadow-md p-6">
-                        <h2 class="text-lg font-bold text-gray-900 mb-4">NDVI Trend Analysis</h2>
-                        <div style="height: 250px; position: relative;">
-                            <canvas id="ndviChart"></canvas>
-                        </div>
-                    </div>
                 </div>
-            </main>
-        </div>
-    </div>
-
-    <!-- Upload Modal -->
-    <div id="uploadModal" class="hidden fixed inset-0 bg-black/50 flex items-center justify-center p-4" style="z-index: 9999;">
-        <div class="bg-white rounded-xl shadow-2xl max-w-lg w-full p-6" style="position: relative; z-index: 10000;">
-            <div class="flex items-center justify-between mb-6">
-                <h2 class="text-2xl font-bold text-gray-900">Upload Shapefile</h2>
-                <button onclick="hideUploadModal()" class="text-gray-400 hover:text-gray-600">
-                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
-                    </svg>
-                </button>
-            </div>
-            
-            <form id="uploadForm" class="space-y-4">
-                <div>
-                    <label class="block text-sm font-medium text-gray-700 mb-2">Project Name</label>
-                    <input type="text" name="projectName" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent" placeholder="e.g., Karura Forest Zone A">
-                </div>
-
-                <div>
-                    <label class="block text-sm font-medium text-gray-700 mb-2">Shapefile (.zip)</label>
-                    <div class="border-2 border-dashed border-gray-300 rounded-lg p-8 text-center hover:border-primary transition">
-                        <input type="file" name="shapefile" accept=".zip" class="hidden" id="fileInput" onchange="handleFileSelect(this)">
-                        <label for="fileInput" class="cursor-pointer">
-                            <svg class="w-12 h-12 text-gray-400 mx-auto mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"/>
-                            </svg>
-                            <span class="text-sm text-gray-600">Click to upload or drag and drop</span>
-                            <span class="text-xs text-gray-500 block mt-1" id="fileName">Shapefile .zip (max 50MB)</span>
-                        </label>
-                    </div>
-                </div>
-
-                <div class="flex space-x-3 pt-4">
-                    <button type="submit" class="flex-1 px-6 py-3 bg-primary hover:bg-primary-dark text-white font-semibold rounded-lg transition">
-                        Start Analysis
-                    </button>
-                    <button type="button" onclick="hideUploadModal()" class="px-6 py-3 border border-gray-300 text-gray-700 hover:bg-gray-50 font-semibold rounded-lg transition">
-                        Cancel
-                    </button>
-                </div>
-            </form>
-        </div>
-    </div>
-
-    <script>
-        // Initialize after DOM is loaded
-        let map;
-        let ndviChart;
-        let projectLayers = {}; // Store map layers for each project
-
-        document.addEventListener('DOMContentLoaded', function() {
-            // Initialize map
-            try {
-                map = L.map('map').setView([-1.2921, 36.8219], 8);
-                L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-                    attribution: '© OpenStreetMap contributors'
-                }).addTo(map);
-            } catch (error) {
-                console.error('Error initializing map:', error);
-            }
-
-            // Initialize NDVI Chart
-            try {
-                const ctx = document.getElementById('ndviChart');
-                if (ctx) {
-                    ndviChart = new Chart(ctx, {
-                        type: 'line',
-                        data: {
-                            labels: ['Jan 2026', 'Feb 2026', 'Mar 2026', 'Apr 2026', 'May 2026', 'Jun 2026'],
-                            datasets: [{
-                                label: 'NDVI Index',
-                                data: [0.45, 0.52, 0.61, 0.58, 0.66, 0.72],
-                                borderColor: '#2d7a4a',
-                                backgroundColor: 'rgba(45, 122, 74, 0.1)',
-                                borderWidth: 3,
-                                tension: 0.4,
-                                fill: true,
-                                pointRadius: 5,
-                                pointHoverRadius: 7,
-                                pointBackgroundColor: '#2d7a4a',
-                                pointBorderColor: '#ffffff',
-                                pointBorderWidth: 2
-                            }]
-                        },
-                        options: {
-                            responsive: true,
-                            maintainAspectRatio: false,
-                            plugins: {
-                                legend: {
-                                    display: true,
-                                    position: 'top',
-                                    labels: {
-                                        font: {
-                                            size: 12,
-                                            family: 'Inter'
-                                        },
-                                        padding: 15
-                                    }
-                                },
-                                tooltip: {
-                                    backgroundColor: 'rgba(45, 122, 74, 0.9)',
-                                    padding: 12,
-                                    titleFont: {
-                                        size: 14,
-                                        family: 'Inter'
-                                    },
-                                    bodyFont: {
-                                        size: 13,
-                                        family: 'Inter'
-                                    },
-                                    callbacks: {
-                                        label: function(context) {
-                                            return 'NDVI: ' + context.parsed.y.toFixed(2);
-                                        }
-                                    }
-                                }
-                            },
-                            scales: {
-                                y: {
-                                    beginAtZero: true,
-                                    max: 1,
-                                    ticks: {
-                                        font: {
-                                            size: 11,
-                                            family: 'Inter'
-                                        }
-                                    },
-                                    grid: {
-                                        color: 'rgba(0, 0, 0, 0.05)'
-                                    }
-                                },
-                                x: {
-                                    ticks: {
-                                        font: {
-                                            size: 11,
-                                            family: 'Inter'
-                                        }
-                                    },
-                                    grid: {
-                                        display: false
-                                    }
-                                }
-                            }
-                        }
-                    });
-                } else {
-                    console.error('Canvas element not found');
-                }
-            } catch (error) {
-                console.error('Error initializing chart:', error);
-            }
-
-            // Load initial data
-            loadProjects();
-        });
-
-        // Load projects
-        async function loadProjects() {
-            try {
-                const response = await fetch('/api/projects/');
-                const projects = await response.json();
                 
-                document.getElementById('projectCount').textContent = projects.length || 0;
-                
-                // Clear existing project layers
-                Object.values(projectLayers).forEach(layer => map.removeLayer(layer));
-                projectLayers = {};
-                
-                // Add projects to map
-                projects.forEach(project => {
-                    if (project.bounds && project.bounds.minX) {
-                        addProjectToMap(project);
-                    }
-                });
-                
-                const projectsList = document.getElementById('projectsList');
-                projectsList.innerHTML = projects.length ? projects.map(project => `
-                    <div class="p-4 hover:bg-gray-50 transition cursor-pointer" onclick="viewProject('${project.id}')">
-                        <div class="flex items-center justify-between">
-                            <div class="flex-1">
-                                <h3 class="font-semibold text-gray-900">${project.name}</h3>
-                                <p class="text-sm text-gray-500">${project.area_hectares ? project.area_hectares.toFixed(2) : 0} hectares • ${project.location || 'Unknown'}</p>
+                <!-- Water & Moisture -->
+                <div class="col-md-6">
+                    <div class="card-custom">
+                        <div class="card-body">
+                            <h6 class="card-title"><i class="bi bi-water"></i> Water & Moisture</h6>
+                            <div class="metric-item mb-2">
+                                <small class="text-muted">Plant Water Moisture (NDMI)</small>
+                                <div class="progress" style="height: 20px;">
+                                    <div class="progress-bar bg-primary" style="width: ${(analysisData.plant_water_moisture || 0) * 100}%">
+                                        ${(analysisData.plant_water_moisture || 0).toFixed(3)}
+                                    </div>
+                                </div>
                             </div>
-                            <span class="px-3 py-1 bg-${project.status === 'active' ? 'green' : project.status === 'completed' ? 'blue' : 'gray'}-100 text-${project.status === 'active' ? 'green' : project.status === 'completed' ? 'blue' : 'gray'}-800 text-xs font-semibold rounded-full">
-                                ${project.status ? project.status.toUpperCase() : 'PENDING'}
-                            </span>
+                            <div class="metric-item mb-2">
+                                <small class="text-muted">Soil Moisture Index (SAVI)</small>
+                                <div class="progress" style="height: 20px;">
+                                    <div class="progress-bar bg-secondary" style="width: ${(analysisData.soil_moisture_index || 0) * 100}%">
+                                        ${(analysisData.soil_moisture_index || 0).toFixed(3)}
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="metric-item mb-2">
+                                <small class="text-muted">Rainfall (mm)</small>
+                                <p class="mb-0"><strong>${(analysisData.rainfall || 0).toFixed(2)} mm</strong></p>
+                            </div>
                         </div>
                     </div>
-                `).join('') : '<div class="p-4 text-center text-gray-500">No projects yet</div>';
+                </div>
+                
+                <!-- Crop & Temperature -->
+                <div class="col-md-6">
+                    <div class="card-custom">
+                        <div class="card-body">
+                            <h6 class="card-title"><i class="bi bi-thermometer"></i> Crop & Temperature</h6>
+                            <div class="metric-item mb-2">
+                                <small class="text-muted">Crop Greenness</small>
+                                <div class="progress" style="height: 20px;">
+                                    <div class="progress-bar bg-success" style="width: ${(analysisData.crop_greenness || 0) * 100}%">
+                                        ${(analysisData.crop_greenness || 0).toFixed(3)}
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="metric-item mb-2">
+                                <small class="text-muted">Ground Temperature (°C)</small>
+                                <p class="mb-0"><strong>${(analysisData.ground_temperature || 0).toFixed(1)}°C</strong></p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Health Metrics -->
+                <div class="col-md-6">
+                    <div class="card-custom">
+                        <div class="card-body">
+                            <h6 class="card-title"><i class="bi bi-heart-pulse"></i> Forest Health</h6>
+                            <div class="metric-item mb-2">
+                                <small class="text-muted">Health Score</small>
+                                <div class="progress" style="height: 20px;">
+                                    <div class="progress-bar ${(analysisData.health_score || 0) > 0.7 ? 'bg-success' : (analysisData.health_score || 0) > 0.4 ? 'bg-warning' : 'bg-danger'}" 
+                                         style="width: ${(analysisData.health_score || 0) * 100}%">
+                                        ${(analysisData.health_score || 0).toFixed(3)}
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="metric-item">
+                                <small class="text-muted">Tree Survival Rate</small>
+                                <div class="progress" style="height: 20px;">
+                                    <div class="progress-bar bg-info" style="width: ${(analysisData.trees_survival_rate || 0) * 100}%">
+                                        ${((analysisData.trees_survival_rate || 0) * 100).toFixed(1)}%
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        `;
+    }
 
-                // Add markers to map
-                projects.forEach(project => {
-                    if (project.centroid_lat && project.centroid_lon) {
-                        L.marker([project.centroid_lat, project.centroid_lon])
-                            .bindPopup(`<b>${project.name}</b><br>${project.health_status || 'Analyzing...'}`)
-                            .addTo(map);
-                    }
-                });
-            } catch (error) {
-                console.error('Error loading projects:', error);
+    // Afforestation Detection
+    async function detectAfforestation() {
+        const project1 = document.getElementById('aff-project1').value;
+        const project2 = document.getElementById('aff-project2').value;
+        const date1 = document.getElementById('aff-date1').value;
+        const date2 = document.getElementById('aff-date2').value;
+
+        if (!project1 || !project2 || !date1 || !date2) {
+            alert('Please fill in all fields');
+            return;
+        }
+
+        try {
+            const response = await fetch(`${API_BASE_URL}/analysis/afforestation/`, {
+                method: 'POST',
+                credentials: 'include',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': CSRF_TOKEN
+                },
+                body: JSON.stringify({
+                    project_id_1: project1,
+                    project_id_2: project2,
+                    date_1: date1,
+                    date_2: date2
+                })
+            });
+
+            if (response.ok) {
+                const data = await response.json();
+                document.getElementById('aff-results').innerHTML = `
+                    <div class="alert alert-success">
+                        <strong>Afforestation Detection Complete!</strong>
+                        <p>Afforested Area: ${data.afforested_area?.toFixed(2) || 'N/A'} km²</p>
+                        <p>Coverage Change: ${data.coverage_change?.toFixed(2) || 'N/A'}%</p>
+                    </div>
+                `;
+                showNotification('Detection completed!', 'success');
             }
+        } catch (error) {
+            showNotification('Error detecting afforestation', 'danger');
+        }
+    }
+
+    // Utilities
+    function getToken() {
+        return localStorage.getItem('token') || '';
+    }
+
+    function showNotification(message, type = 'info') {
+        const alertDiv = document.createElement('div');
+        alertDiv.className = `alert alert-${type} alert-dismissible fade show`;
+        alertDiv.style.position = 'fixed';
+        alertDiv.style.top = '20px';
+        alertDiv.style.right = '20px';
+        alertDiv.style.minWidth = '300px';
+        alertDiv.style.zIndex = '10000';
+        alertDiv.innerHTML = `
+            ${message}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        `;
+        document.body.appendChild(alertDiv);
+        setTimeout(() => alertDiv.remove(), 4000);
+    }
+
+    function logout() {
+        // Call backend logout to clear session
+        fetch('/api/auth/logout/', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': CSRF_TOKEN
+            }
+        }).catch(error => {
+            console.log('Logout request sent');
+        }).finally(() => {
+            // Clear all local storage and session storage
+            localStorage.removeItem('token');
+            localStorage.clear();
+            sessionStorage.clear();
+            
+            // Redirect to login
+            window.location.href = '/authentication/login/';
+        });
+    }
+
+    // Placeholder functions
+    function createFromArea() {
+        alert('Create from area functionality');
+    }
+
+    function createFromBounds() {
+        alert('Create from bounds functionality');
+    }
+
+    function visualizeData() {
+        alert('Visualization functionality');
+    }
+
+    // VISUALIZATION FUNCTIONS
+    function loadProjectAnalyses() {
+        const projects = JSON.parse(localStorage.getItem('projects') || '[]');
+        const select = document.getElementById('vis-project');
+        
+        select.innerHTML = '<option value="">Choose a project...</option>';
+        projects.forEach(p => {
+            const option = document.createElement('option');
+            option.value = p.id;
+            option.textContent = p.name;
+            select.appendChild(option);
+        });
+    }
+
+    function generateGraphs() {
+        const projectId = document.getElementById('vis-project').value;
+        const graphType = document.getElementById('graph-type').value;
+
+        if (!projectId) {
+            showNotification('Please select a project', 'warning');
+            return;
         }
 
-        function getHealthColor(status) {
-            const colors = {
-                'EXCELLENT': 'green',
-                'GOOD': 'green',
-                'FAIR': 'yellow',
-                'POOR': 'red',
-                'PENDING': 'gray'
-            };
-            return colors[status] || 'gray';
-        }
+        const loading = document.getElementById('vis-loading');
+        loading.style.display = 'block';
 
-        // Add project boundary to map
-        function addProjectToMap(project) {
-            if (!project.geometry || !project.geometry.type) {
-                // Fallback to bounds if geometry not available
-                if (project.bounds && project.bounds.minX) {
-                    addProjectBoundsToMap(project);
-                }
+        fetch(`/api/projects/${projectId}/visualization/`, {
+            credentials: 'include',
+            headers: {
+                'X-CSRFToken': getCsrfToken()
+            }
+        })
+        .then(res => res.json())
+        .then(data => {
+            loading.style.display = 'none';
+
+            if (!data.success) {
+                showNotification(`Error: ${data.error}`, 'danger');
                 return;
             }
-            
-            // Create GeoJSON layer with the actual geometry
-            const geoJsonLayer = L.geoJSON(project.geometry, {
-                style: {
-                    color: '#2d7a4a',
-                    fillColor: '#4ade80',
-                    fillOpacity: 0.3,
-                    weight: 2
-                }
-            }).addTo(map);
-            
-            // Add popup with project info
-            const popupContent = `
-                <div class="p-2">
-                    <h3 class="font-bold text-sm mb-1">${project.name}</h3>
-                    <p class="text-xs text-gray-600">Location: ${project.location}</p>
-                    <p class="text-xs text-gray-600">Area: ${project.area_hectares ? project.area_hectares.toFixed(2) : 'N/A'} hectares</p>
-                    <p class="text-xs text-gray-600">Status: ${project.status || 'processing'}</p>
-                </div>
-            `;
-            geoJsonLayer.bindPopup(popupContent);
-            
-            // Store the layer
-            projectLayers[project.project_id || project.id] = geoJsonLayer;
-            
-            // Zoom to fit the geometry
-            map.fitBounds(geoJsonLayer.getBounds(), { padding: [50, 50] });
-        }
-        
-        // Fallback function for projects without geometry
-        function addProjectBoundsToMap(project) {
-            const bounds = project.bounds;
-            const latLngBounds = L.latLngBounds(
-                [bounds.minY, bounds.minX],
-                [bounds.maxY, bounds.maxX]
-            );
-            
-            const rectangle = L.rectangle(latLngBounds, {
-                color: '#2d7a4a',
-                fillColor: '#4ade80',
-                fillOpacity: 0.2,
-                weight: 2
-            }).addTo(map);
-            
-            const popupContent = `
-                <div class="p-2">
-                    <h3 class="font-bold text-sm mb-1">${project.name}</h3>
-                    <p class="text-xs text-gray-600">Location: ${project.location}</p>
-                    <p class="text-xs text-gray-600">Area: ${project.area_hectares ? project.area_hectares.toFixed(2) : 'N/A'} hectares</p>
-                    <p class="text-xs text-gray-600">Status: ${project.status || 'processing'}</p>
-                </div>
-            `;
-            rectangle.bindPopup(popupContent);
-            
-            projectLayers[project.project_id || project.id] = rectangle;
-            map.fitBounds(latLngBounds, { padding: [50, 50] });
-        }
 
-        function viewProject(id) {
-            // Zoom to the project on the map
-            if (projectLayers[id]) {
-                const layer = projectLayers[id];
-                map.fitBounds(layer.getBounds(), { padding: [50, 50], maxZoom: 15 });
-                
-                // Open the popup
-                if (layer.openPopup) {
-                    layer.openPopup();
-                } else if (layer.getLayers) {
-                    // For GeoJSON layers, open popup on first layer
-                    const firstLayer = layer.getLayers()[0];
-                    if (firstLayer && firstLayer.openPopup) {
-                        firstLayer.openPopup();
-                    }
-                }
-            } else {
-                console.warn('Project layer not found:', id);
+            // Hide all containers
+            document.getElementById('dashboard-container').style.display = 'none';
+            document.getElementById('radar-container').style.display = 'none';
+            document.getElementById('comparison-container').style.display = 'none';
+
+            // Show selected graph
+            if (graphType === 'dashboard') {
+                const dashboardImg = document.getElementById('dashboard-image');
+                dashboardImg.src = data.dashboard_image;
+                document.getElementById('dashboard-container').style.display = 'block';
+            } else if (graphType === 'radar') {
+                const radarImg = document.getElementById('radar-image');
+                radarImg.src = data.radar_chart;
+                document.getElementById('radar-container').style.display = 'block';
             }
-        }
 
-        // Modal functions
-        function showUploadModal() {
-            document.getElementById('uploadModal').classList.remove('hidden');
-        }
-
-        function hideUploadModal() {
-            document.getElementById('uploadModal').classList.add('hidden');
-        }
-
-        function handleFileSelect(input) {
-            if (input.files && input.files[0]) {
-                document.getElementById('fileName').textContent = input.files[0].name;
-            }
-        }
-
-        // Handle form submission
-        document.getElementById('uploadForm').addEventListener('submit', async (e) => {
-            e.preventDefault();
-            const formData = new FormData();
-            const fileInput = document.querySelector('input[name="shapefile"]');
-            const projectName = document.querySelector('input[name="projectName"]').value;
-            
-            // Backend expects 'file' not 'shapefile'
-            formData.append('file', fileInput.files[0]);
-            formData.append('name', projectName);
-            
-            try {
-                const response = await fetch('/api/projects/upload/', {
-                    method: 'POST',
-                    body: formData,
-                    headers: {
-                        'X-CSRFToken': getCookie('csrftoken')
-                    }
-                });
-                
-                if (response.ok) {
-                    const result = await response.json();
-                    hideUploadModal();
-                    
-                    // Add uploaded shapefile to map immediately
-                    if (result.success && result.data) {
-                        const project = result.data;
-                        if (project.bounds) {
-                            addProjectToMap(project);
-                        }
-                    }
-                    
-                    loadProjects();
-                    alert('Project uploaded successfully! Analysis in progress...');
-                } else {
-                    const error = await response.json();
-                    alert(error.error || 'Upload failed. Please try again.');
-                }
-            } catch (error) {
-                console.error('Upload error:', error);
-                alert('Upload failed. Please check your connection.');
-            }
+            showNotification('Graph generated successfully!', 'success');
+        })
+        .catch(err => {
+            loading.style.display = 'none';
+            console.error('Error:', err);
+            showNotification('Error generating graphs', 'danger');
         });
+    }
 
-        function getCookie(name) {
-            let cookieValue = null;
-            if (document.cookie && document.cookie !== '') {
-                const cookies = document.cookie.split(';');
-                for (let i = 0; i < cookies.length; i++) {
-                    const cookie = cookies[i].trim();
-                    if (cookie.substring(0, name.length + 1) === (name + '=')) {
-                        cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
-                        break;
-                    }
-                }
-            }
-            return cookieValue;
-        }
+</script>
 
-        // Navigation
-        document.querySelectorAll('.nav-item').forEach(item => {
-            item.addEventListener('click', function(e) {
-                document.querySelectorAll('.nav-item').forEach(el => {
-                    el.classList.remove('active', 'bg-primary', 'text-white');
-                    el.classList.add('text-gray-700');
-                });
-                this.classList.add('active', 'bg-primary', 'text-white');
-                this.classList.remove('text-gray-700');
-            });
-        });
-    </script>
 </body>
 </html>

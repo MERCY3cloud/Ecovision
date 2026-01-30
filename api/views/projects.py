@@ -8,51 +8,56 @@ from ..serializers import ProjectSerializer
 import time
 
 
-@api_view(['GET'])
-@permission_classes([AllowAny])  # Allow unauthenticated users, return empty list
-def get_projects(request):
-    """Get user's projects"""
-    # If user is not authenticated, return empty list
-    if not request.user.is_authenticated:
-        return Response([])
+@api_view(['GET', 'POST'])
+@permission_classes([AllowAny])
+def projects_view(request):
+    """Handle GET (retrieve projects) and POST (create project) requests"""
     
-    projects = Project.objects.filter(user=request.user)
-    serializer = ProjectSerializer(projects, many=True)
+    if request.method == 'GET':
+        # Get user's projects
+        if not request.user.is_authenticated:
+            return Response([])
+        
+        projects = Project.objects.filter(user=request.user)
+        serializer = ProjectSerializer(projects, many=True)
+        return Response(serializer.data)
     
-    return Response(serializer.data)
-
-
-@api_view(['POST'])
-@permission_classes([IsAuthenticated])
-def create_project(request):
-    """Create a new project"""
-    user = request.user
-    
-    name = request.data.get('name')
-    location = request.data.get('location')
-    
-    if not name or not location:
+    elif request.method == 'POST':
+        # Create a new project - requires authentication
+        if not request.user.is_authenticated:
+            return Response({
+                'success': False,
+                'error': 'Authentication required to create projects'
+            }, status=status.HTTP_401_UNAUTHORIZED)
+        
+        user = request.user
+        name = request.data.get('name')
+        location = request.data.get('location')
+        description = request.data.get('description', '')
+        
+        if not name or not location:
+            return Response({
+                'success': False,
+                'error': 'Project name and location are required'
+            }, status=status.HTTP_400_BAD_REQUEST)
+        
+        # Create project with auto-generated ID
+        project_id = f"project_{int(time.time() * 1000)}"
+        project = Project.objects.create(
+            id=project_id,
+            user=user,
+            name=name,
+            location=location,
+            description=description,
+            status='processing'
+        )
+        
+        serializer = ProjectSerializer(project)
+        
         return Response({
-            'success': False,
-            'error': 'Project name and location are required'
-        }, status=status.HTTP_400_BAD_REQUEST)
-    
-    # Create project with auto-generated ID
-    project_id = f"project_{int(time.time() * 1000)}"
-    project = Project.objects.create(
-        id=project_id,
-        user=user,
-        name=name,
-        location=location,
-        status='processing'
-    )
-    
-    serializer = ProjectSerializer(project)
-    
-    return Response({
-        'success': True,
-        'data': serializer.data
-    }, status=status.HTTP_201_CREATED)
+            'success': True,
+            'data': serializer.data
+        }, status=status.HTTP_201_CREATED)
 
 
 @api_view(['DELETE'])

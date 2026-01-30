@@ -1,6 +1,6 @@
 from rest_framework import serializers
 from django.contrib.auth.models import User
-from .models import Project, Analysis, TrainingDataset, MLModel
+from .models import Project, Analysis, TrainingDataset, MLModel, AfforestationDetection
 
 
 class UserSerializer(serializers.ModelSerializer):
@@ -31,9 +31,26 @@ class ProjectSerializer(serializers.ModelSerializer):
 class AnalysisSerializer(serializers.ModelSerializer):
     class Meta:
         model = Analysis
-        fields = ['id', 'project', 'analysis_date', 'ndvi', 'evi', 'savi', 
-                  'ndmi', 'health_score', 'trees_survival_rate', 'metadata']
+        fields = [
+            'id', 'project', 'analysis_date', 'analysis_type', 'start_date', 'end_date',
+            'ndvi', 'evi', 'savi', 'ndmi', 
+            'crop_greenness', 'chlorophyll_index', 'plant_water_moisture', 'soil_moisture_index',
+            'rainfall', 'ground_temperature',
+            'health_score', 'trees_survival_rate', 'metadata'
+        ]
         read_only_fields = ['id', 'analysis_date']
+
+
+class AfforestationDetectionSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = AfforestationDetection
+        fields = [
+            'id', 'project', 'detection_date',
+            'period_1_start', 'period_1_end',
+            'period_2_start', 'period_2_end',
+            'afforestation_detected', 'ndvi_change', 'percentage_afforested', 'analysis_data'
+        ]
+        read_only_fields = ['id', 'detection_date']
 
 
 class TrainingDatasetSerializer(serializers.ModelSerializer):
